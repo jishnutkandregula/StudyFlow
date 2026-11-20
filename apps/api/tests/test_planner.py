@@ -394,13 +394,13 @@ def test_health_at_risk_when_work_competes_but_each_fits_alone() -> None:
     assert all(item.recoverable for item in plan.unscheduled)
 
 
-def test_health_not_recoverable_when_task_cannot_fit_alone() -> None:
+def test_health_overloaded_when_task_cannot_fit_alone() -> None:
     day = date(2026, 11, 14)
     request = PlanningRequest(
         tasks=[_task("project", date(2026, 11, 14), 300)],
         availability=[AvailabilityBlock(date=day, start_time=time(18), end_time=time(20))],
     )
     plan = generate_plan(request, today=day)
-    assert plan.health is PlanHealth.NOT_RECOVERABLE
+    assert plan.health is PlanHealth.OVERLOADED
     assert plan.unscheduled[0].recoverable is False
     assert "Project" in plan.health_reason

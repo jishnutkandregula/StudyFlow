@@ -8,15 +8,16 @@ needs *when* someone is busy, not *what* the event is.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app import crypto, storage
 from app.estimator import EstimateSample
 from app.planner import BusyTimeBlock, LockedSession
+from app.planning_time import zone
 from app.ratelimit import client_ip, limiter, rate_limit
 from app.session import COOKIE_NAME, clear_cookie, get_or_create_session, require_session
 
@@ -28,6 +29,7 @@ class WorkspaceTask(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     course: str = Field(min_length=1, max_length=80)
     due_date: date
+    due_at: Optional[datetime] = None  # noqa: UP045
     due_time: Optional[str] = Field(default=None, max_length=8)  # noqa: UP045
     estimated_minutes: int = Field(gt=0, le=10_080)
     priority: int = Field(default=3, ge=1, le=5)
@@ -41,6 +43,12 @@ class WorkspaceTask(BaseModel):
     estimate_reason: Optional[str] = Field(default=None, max_length=300)  # noqa: UP045
     original_estimate: Optional[int] = Field(default=None, gt=0, le=10_080)  # noqa: UP045
     logged_minutes: int = Field(default=0, ge=0, le=100_000)
+
+
+class PendingTask(WorkspaceTask):
+    due_date: None = None
+    due_time: None = None
+    due_at: None = None
 
 
 class CompletedTask(BaseModel):
@@ -57,6 +65,16 @@ class CalendarMeta(BaseModel):
 
 class Workspace(BaseModel):
     version: Literal[1] = 1
+    timezone: Optional[str] = Field(default=None, max_length=100)  # noqa: UP045
+    pending_tasks: list[PendingTask] = Field(default_factory=list, max_length=500)
+
+    @field_validator("timezone")
+    @classmethod
+    def valid_timezone(cls, value):
+        if value is not None:
+            zone(value)
+        return value
+
     tasks: list[WorkspaceTask] = Field(default_factory=list, max_length=500)
     completed: list[CompletedTask] = Field(default_factory=list, max_length=500)
     availability: list[dict[str, Any]] = Field(default_factory=list, max_length=7)
@@ -73,6 +91,13 @@ class Workspace(BaseModel):
     plan_key: str = Field(default="", max_length=200_000)
     # When the student finished (or skipped) first-run setup, so it never shows twice.
     onboarded_at: Optional[str] = Field(default=None, max_length=40)  # noqa: UP045
+
+    @field_validator("plan", mode="before")
+    @classmethod
+    def normalize_legacy_health(cls, value: Any) -> Any:
+        if isinstance(value, dict) and value.get("health") == "not_recoverable":
+            return {**value, "health": "overloaded"}
+        return value
 
 
 class CanvasStatus(BaseModel):
@@ -143,6 +168,20 @@ def save_workspace(
     for block in workspace.busy_time:
         block.label = "Calendar event"
     payload = workspace.model_dump(mode="json")
+    # Already-open older clients must not erase fields they cannot represent.
+    previous = record.workspace or {}
+    for field in ("timezone", "pending_tasks"):
+        if field not in workspace.model_fields_set and field in previous:
+            payload[field] = previous[field]
+    old_tasks = {t["id"]: t for t in previous.get("tasks", [])}
+    for incoming, saved in zip(workspace.tasks, payload["tasks"]):
+        old = old_tasks.get(incoming.id, {})
+        if (
+            "due_at" not in incoming.model_fields_set
+            and old.get("due_date") == saved["due_date"]
+            and old.get("due_time") == saved["due_time"]
+        ):
+            saved["due_at"] = old.get("due_at")
     if len(json.dumps(payload)) > MAX_WORKSPACE_BYTES:
         raise HTTPException(status_code=413, detail="Workspace is too large to save.")
     return SaveResponse(saved_at=storage.save_workspace(record.id_hash, payload))

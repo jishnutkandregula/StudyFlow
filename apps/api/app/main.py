@@ -5,14 +5,14 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import storage
 from app.canvas_routes import router as canvas_router
 from app.estimates_routes import router as estimates_router
-from app.planner import PlanningRequest, PlanningResponse, generate_plan
+from app.planner import PlanningConflict, PlanningRequest, PlanningResponse, generate_plan
 from app.settings import get_settings
 from app.workspace import router as workspace_router
 
@@ -74,4 +74,7 @@ def ready() -> dict[str, str] | JSONResponse:
 
 @app.post("/api/v1/plans/generate", response_model=PlanningResponse, tags=["planning"])
 def create_plan(request: PlanningRequest) -> PlanningResponse:
-    return generate_plan(request)
+    try:
+        return generate_plan(request)
+    except PlanningConflict as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
