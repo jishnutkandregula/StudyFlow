@@ -1,4 +1,6 @@
 import { localNowIso } from "./format";
+import { serializeBusyTime } from "./busyTime";
+import { normalizePlan, type StoredPlan } from "./health";
 import { ApiError, apiFetch } from "./http";
 import type {
   BusyBlock,
@@ -9,9 +11,12 @@ import type {
   Preferences,
   ProtectedBlock,
   Task,
+  PendingTask,
 } from "./types";
 
 export type PlanInputs = {
+  timezone?: string | null;
+  pendingTasks?: PendingTask[];
   tasks: Task[];
   availability: DailyAvailability[];
   protectedBlocks: ProtectedBlock[];
@@ -27,11 +32,14 @@ export function buildPlanRequest(inputs: PlanInputs) {
   const { tasks, availability, protectedBlocks, busyTime, preferences, lockedSessions, blockedDates } = inputs;
   const taskIds = new Set(tasks.map((task) => task.id));
   return {
+    timezone: inputs.timezone ?? null,
+    pending_task_ids: (inputs.pendingTasks ?? []).map(t => t.id),
     tasks: tasks.map((task) => ({
       id: task.id,
       title: task.title,
       course: task.course,
       due_date: task.due_date,
+      due_at: inputs.timezone ? task.due_at : undefined,
       due_time: task.due_time,
       estimated_minutes: task.estimated_minutes,
       priority: task.priority,
@@ -39,7 +47,7 @@ export function buildPlanRequest(inputs: PlanInputs) {
     })),
     recurring_availability: availability.map(({ label: _label, ...day }) => day),
     protected_time: protectedBlocks,
-    busy_time: busyTime,
+    busy_time: serializeBusyTime(busyTime),
     locked_sessions: lockedSessions.filter((session) => taskIds.has(session.task_id)),
     blocked_dates: blockedDates,
     preferences: {
@@ -65,12 +73,13 @@ export function planInputsKey(inputs: PlanInputs): string {
 
 export async function generatePlan(inputs: PlanInputs): Promise<Plan> {
   try {
-    return await apiFetch<Plan>("/api/v1/plans/generate", {
+    return normalizePlan(await apiFetch<StoredPlan>("/api/v1/plans/generate", {
       method: "POST",
-      json: { ...buildPlanRequest(inputs), planning_start: localNowIso() },
-    });
+      json: { ...buildPlanRequest(inputs), planning_start: inputs.timezone ? new Date().toISOString() : localNowIso() },
+    }));
   } catch (error) {
     if (error instanceof ApiError && error.status === 422) {
+      if (error.message !== "Something went wrong. Please try again.") throw error;
       throw new Error("Some planning settings are invalid — check that every time range ends after it starts.");
     }
     throw error;

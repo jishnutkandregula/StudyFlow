@@ -6,6 +6,20 @@ without re-learning what is already decided. Code is the source of truth; this f
 
 Last updated: 2026-11-19 · `main` at the commit that adds this file.
 
+Branch review note (`luxury-redesign`, 2026-11-20): the owner approved the visual direction
+with a split **SF** mark, then approved `docs/FLOW_HEALTH.md`. Foundations and Flow Health
+are implemented locally; see `docs/VALIDATION.md` for checks and unresolved release blockers.
+`docs/RECOVERY_SIMULATOR.md` is the next design proposal, awaiting approval. No redesign
+assets, recovery simulator or assistant have been built. Nothing has been pushed or deployed.
+The sections below describe the original handoff baseline unless these branch notes say otherwise.
+
+Branch additions: `app/planning_time.py` normalizes confirmed IANA timezones; `app/flow_health.py`
+assesses deadline capacity and insertable reserve; `components/FlowHealthCard.tsx` shows the
+assessment above the next study session. Workspace version 1 gains optional timezone and
+pending coursework; imported absolute deadlines/busy times preserve offsets. Missing deadlines
+make the assessment partial. Legacy `not_recoverable` loads as `overloaded`. Existing plans
+remain visible until the student replans. Recovery and AI stay behind their approval gates.
+
 ---
 
 ## 1. What StudyFlow is

@@ -1,5 +1,4 @@
 import { dayLabel, formatClock, formatDue, formatHours, plural, toDateKey } from "../lib/format";
-import { healthLabel } from "../lib/health";
 import type { Plan, Session, Task } from "../lib/types";
 import { CountUp } from "./CountUp";
 import { Icon } from "./Icon";
@@ -84,10 +83,10 @@ export function TodayOverview({ now, tasks, plan, loading, courseColor, onGenera
           </>
         ) : (
           <>
-            <div className="card-eyebrow"><span className="live-dot" /> ALL CLEAR</div>
+            <div className="card-eyebrow"><span className="live-dot" /> PLAN COMPLETE</div>
             <div className="now-main">
               <h2>No sessions left in this plan</h2>
-              <p>{plan.unscheduled.length ? "Some work didn’t fit — see what needs attention below." : "Everything is handled. Enjoy the breathing room."}</p>
+              <p>{plan.unscheduled.length ? "Some work didn’t fit — see what needs attention below." : "No future sessions remain. Mark completed work done, or replan unfinished work."}</p>
             </div>
           </>
         )}
@@ -95,8 +94,8 @@ export function TodayOverview({ now, tasks, plan, loading, courseColor, onGenera
 
       <article className="pulse-card">
         <div className="card-eyebrow">
-          SCHEDULE HEALTH
-          {plan && <span className={`health-badge ${plan.health}`}>{healthLabel[plan.health]}</span>}
+          WORKLOAD PLACED
+
         </div>
         <div className="pulse-number">
           {coverage === null ? "—" : <CountUp value={coverage} />}
@@ -104,7 +103,7 @@ export function TodayOverview({ now, tasks, plan, loading, courseColor, onGenera
         </div>
         <p>
           {plan
-            ? `${formatHours(plan.scheduled_minutes)} of ${formatHours(plan.requested_minutes)} placed. ${plan.health_reason}`
+            ? `${formatHours(plan.scheduled_minutes)} of ${formatHours(plan.requested_minutes)} placed. See Flow Health above for current capacity.`
             : "Generate a plan to see how much of your workload fits before each deadline."}
         </p>
         <div className="progress-track" role="progressbar" aria-label="Workload scheduled" aria-valuemin={0} aria-valuemax={100} aria-valuenow={coverage ?? 0}>

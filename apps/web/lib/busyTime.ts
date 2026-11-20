@@ -6,6 +6,13 @@ import { toDateKey } from "./format";
 const pad = (value: number) => String(value).padStart(2, "0");
 const clock = (value: Date) => `${pad(value.getHours())}:${pad(value.getMinutes())}:00`;
 
+/** Explicit allowlist for every outbound request; event titles stay in the browser. */
+export function serializeBusyTime(blocks: BusyBlock[]): BusyBlock[] {
+  return blocks.map(({ date, start_time, end_time, source, starts_at, ends_at }) => ({
+    date, start_time, end_time, source, ...(starts_at && ends_at ? { starts_at, ends_at } : {}), label: "Calendar event",
+  }));
+}
+
 /**
  * Split a timed event into one block per local day, so an event that runs past midnight
  * (a 10 PM–1 AM shift) protects both evenings instead of being dropped.
@@ -24,19 +31,19 @@ export function eventToBusy(startIso: string, endIso: string, label: string, sou
     const sliceEnd = end < midnight ? end : midnight;
     const endTime = sliceEnd === midnight ? "23:59:59" : clock(sliceEnd);
     const startTime = clock(cursor);
-    if (startTime < endTime) {
-      blocks.push({ date: toDateKey(cursor), start_time: startTime, end_time: endTime, label: label.slice(0, 160), source });
+    if (cursor < sliceEnd) {
+      blocks.push({ starts_at: cursor.toISOString(), ends_at: sliceEnd.toISOString(), date: toDateKey(cursor), start_time: startTime, end_time: endTime, label: label.slice(0, 160), source });
     }
     cursor = midnight;
   }
   return blocks;
 }
 
-/** Drop exact duplicates (the same class can arrive from both Canvas and Google). */
+/** Deduplicate within each source so re-syncing another source cannot erase coverage. */
 export function dedupeBusy(blocks: BusyBlock[]): BusyBlock[] {
   const seen = new Set<string>();
   return blocks.filter((block) => {
-    const key = `${block.date}|${block.start_time}|${block.end_time}`;
+    const key = `${block.source ?? "google"}|${block.starts_at ?? `${block.date}T${block.start_time}`}|${block.ends_at ?? `${block.date}T${block.end_time}`}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

@@ -218,11 +218,11 @@ a.review-link:hover{background:rgb(var(--ink-rgb) / .08);color:var(--text)}
 .health-badge.on_track{background:rgb(var(--good-rgb) / .14);color:var(--good-text) !important}
 .health-badge.tight{background:rgb(var(--warn-rgb) / .14);color:var(--warn-text) !important}
 .health-badge.at_risk{background:rgb(var(--bad-rgb) / .16);color:var(--bad-text) !important}
-.health-badge.not_recoverable{background:rgb(var(--bad-rgb) / .18);color:var(--bad-text) !important}
+.health-badge.overloaded{background:rgb(var(--bad-rgb) / .18);color:var(--bad-text) !important}
 .progress-track span.on_track{background:linear-gradient(90deg,#3fb58d,var(--good-text))}
 .progress-track span.tight{background:linear-gradient(90deg,#d99a4e,var(--warn-text))}
 .progress-track span.at_risk{background:linear-gradient(90deg,#d97a4e,var(--bad-text))}
-.progress-track span.not_recoverable{background:linear-gradient(90deg,#d65b5b,var(--bad-text))}
+.progress-track span.overloaded{background:linear-gradient(90deg,#d65b5b,var(--bad-text))}
 .pulse-card p{min-height:54px}
 .now-done{align-items:center;background:rgb(var(--good-rgb) / .14) !important;border:1px solid rgb(var(--good-rgb) / .3) !important;border-radius:10px !important;color:var(--good-text) !important;display:flex;font-size:12px;font-weight:600;gap:6px;height:auto !important;margin-left:auto;padding:8px 12px;width:auto !important}
 .now-done:hover{background:rgb(var(--good-rgb) / .24) !important}
@@ -774,3 +774,18 @@ nav a:hover svg{transform:scale(1.12) rotate(-4deg)}
   .onboard-segment button{flex:1;padding:8px 6px}
   .onboard-actions .glow-button{justify-content:center;width:100%}
 }
+
+/* Flow Health: functional placement in the current token system. */
+.flow-health-card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,3vw,32px);margin:24px 0;overflow-wrap:anywhere}
+.flow-health-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.flow-health-heading h2{font-size:clamp(26px,4vw,40px);margin:8px 0;font-style:normal}
+.flow-health-card p{color:var(--text-2);line-height:1.6;margin:12px 0}
+.flow-health-card details{margin:16px 0}.flow-health-card summary{cursor:pointer;font-weight:600;padding:8px 0}
+.flow-timezone{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:12px 0}
+.flow-timezone label{display:grid;gap:6px;max-width:100%}
+.flow-health-card input{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%;font:inherit}
+.flow-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}
+.flow-metrics dt{color:var(--text-2);font-size:13px}.flow-metrics dd{font-size:clamp(24px,3vw,36px);margin:6px 0;font-variant-numeric:tabular-nums}
+.flow-breakdown{list-style:none;padding:0;display:grid;gap:14px}.flow-breakdown li{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
+.flow-breakdown span{color:var(--text-2);line-height:1.5}.flow-period{font-size:13px}
+@media(max-width:600px){.flow-metrics{grid-template-columns:1fr}.flow-health-card .glow-button{width:100%;white-space:normal}.flow-timezone{display:grid}.flow-health-card{border-radius:18px}}

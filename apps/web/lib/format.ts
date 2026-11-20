@@ -13,8 +13,15 @@ export function toDateKey(date: Date): string {
 }
 
 /** Split an ISO timestamp into local date and time strings for the planner API. */
-export function toLocalParts(iso: string): { date: string; time: string } {
+export function toLocalParts(iso: string, timezone?: string | null): { date: string; time: string } {
   const value = new Date(iso);
+  if (timezone) {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+    }).formatToParts(value).map(p => [p.type, p.value]));
+    return {date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}:${parts.second}`};
+  }
   return {
     date: toDateKey(value),
     time: `${pad(value.getHours())}:${pad(value.getMinutes())}:00`,

@@ -9,6 +9,7 @@ import { Onboarding, type RhythmChoice } from "../../components/Onboarding";
 import { PlanTimeline } from "../../components/PlanTimeline";
 import { PreferencesPanel } from "../../components/PreferencesPanel";
 import { Sidebar } from "../../components/Sidebar";
+import { FlowHealthCard } from "../../components/FlowHealthCard";
 import { TodayOverview } from "../../components/TodayOverview";
 import { Topbar } from "../../components/Topbar";
 import { WorkloadPanel } from "../../components/WorkloadPanel";
@@ -33,6 +34,7 @@ import type {
   SaveStatus,
   Session,
   Task,
+  PendingTask,
   Toast,
 } from "../../lib/types";
 import { buildSampleTasks, isSample } from "../../lib/sampleData";
@@ -63,6 +65,10 @@ const defaultPreferences: Preferences = {
 export default function StudyFlowApp() {
   const now = useNow();
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [timezone, setTimezone] = useState<string | null>(null);
+  const [pendingTasks, setPendingTasks] = useState<PendingTask[]>([]);
+  const [calendarWarning, setCalendarWarning] = useState(false);
+  const planRequest = useRef(0);
   const [availability, setAvailability] = useState(defaultWeek);
   const [preferences, setPreferences] = useState(defaultPreferences);
   const [protectedBlocks, setProtectedBlocks] = useState<ProtectedBlock[]>([]);
@@ -89,10 +95,12 @@ export default function StudyFlowApp() {
   const hydrated = saveStatus.state !== "loading";
   const lastSavedJson = useRef<string | null>(null);
 
-  const inputs: PlanInputs = { tasks, availability, protectedBlocks, busyTime, preferences, lockedSessions, blockedDates };
-  const todayKey = now ? toDateKey(now) : null;
+  const inputs: PlanInputs = { timezone, pendingTasks, tasks, availability, protectedBlocks, busyTime, preferences, lockedSessions, blockedDates };
+  const todayKey = now ? toLocalParts(now.toISOString(), timezone).date : null;
   const currentKey = planInputsKey(inputs);
-  const stale = Boolean(plan) && currentKey !== planKey;
+  const stale = Boolean(plan) && (currentKey !== planKey || Boolean(now && plan?.sessions.some(s => new Date(s.ends_at) <= now)));
+  const latestInputKey = useRef(currentKey);
+  latestInputKey.current = currentKey;
   const courseColor = useMemo(() => courseColorMap(tasks.map((task) => task.course)), [tasks]);
   const canvasTasks = tasks.filter((task) => task.source === "canvas");
 
@@ -104,6 +112,8 @@ export default function StudyFlowApp() {
         if (cancelled) return;
         if (state) {
           if (state.tasks) setTasks(state.tasks);
+          setTimezone(state.timezone ?? null);
+          setPendingTasks(state.pendingTasks ?? []);
           if (state.completed) setCompleted(state.completed);
           if (state.estimateHistory) setEstimateHistory(state.estimateHistory);
           if (state.availability) setAvailability(state.availability);
@@ -121,7 +131,7 @@ export default function StudyFlowApp() {
         // First-run setup is only for a brand-new, empty workspace, and not when the
         // student arrived from the landing page's "Try a sample week" link.
         const fromSample = new URLSearchParams(window.location.search).get("sample") === "1";
-        const empty = !state?.tasks?.length && !savedCanvas && !state?.calendar;
+        const empty = !state?.tasks?.length && !state?.pendingTasks?.length && !savedCanvas && !state?.calendar;
         setOnboarding(!fromSample && empty && !state?.onboardedAt);
         setSaveStatus({ state: "saved", at: savedAt });
       })
@@ -136,6 +146,7 @@ export default function StudyFlowApp() {
   }, []);
 
   const workspace: WorkspaceState = {
+    timezone, pendingTasks,
     tasks,
     completed,
     availability,
@@ -184,7 +195,7 @@ export default function StudyFlowApp() {
     sampleChecked.current = true;
     if (new URLSearchParams(window.location.search).get("sample") !== "1") return;
     window.history.replaceState(null, "", window.location.pathname);
-    if (!tasks.length) handleLoadSample();
+    if (!tasks.length && !pendingTasks.length) handleLoadSample();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, right after load
   }, [hydrated]);
 
@@ -210,17 +221,24 @@ export default function StudyFlowApp() {
    * plan view can say what changed; `undo` restores the state from before the action.
    */
   async function runPlan(next: PlanInputs, cause: string | null, notice?: { text: string; undo: () => void }) {
-    if (!next.tasks.length) {
+    if (!next.tasks.length && !next.pendingTasks?.length) {
       setPlan(null);
       setChange(null);
       if (notice) setToast({ text: notice.text, tone: "info", action: { label: "Undo", onClick: notice.undo } });
       return;
     }
+    if (!next.timezone) {
+      setToast({ text: "Confirm your workspace timezone in Flow Health before planning.", tone: "info", action: notice ? { label: "Undo", onClick: notice.undo } : undefined });
+      document.getElementById("flow-health-title")?.scrollIntoView({ block: "center" });
+      return;
+    }
+    const requestId = ++planRequest.current;
     const previous = plan;
     setLoading(true);
     if (!notice) setToast(null);
     try {
       const result = await generatePlan(next);
+      if (requestId !== planRequest.current || planInputsKey(next) !== latestInputKey.current) return;
       setPlan(result);
       setPlanKey(planInputsKey(next));
       setChange(previous && cause ? diffPlans(previous, result, cause) : null);
@@ -235,14 +253,19 @@ export default function StudyFlowApp() {
             },
       );
     } catch (error) {
-      setToast({ text: error instanceof Error ? error.message : "Couldn’t build a plan.", tone: "error" });
+      if (requestId !== planRequest.current || planInputsKey(next) !== latestInputKey.current) return;
+      setToast({
+        text: error instanceof Error ? error.message : "Couldn’t build a plan.",
+        tone: "error",
+        action: notice ? { label: "Undo", onClick: notice.undo } : undefined,
+      });
     } finally {
-      setLoading(false);
+      if (requestId === planRequest.current) setLoading(false);
     }
   }
 
   function handleGenerate() {
-    if (!tasks.length) {
+    if (!tasks.length && !pendingTasks.length) {
       setToast({ text: "Add or import at least one assignment first.", tone: "error" });
       return;
     }
@@ -253,6 +276,8 @@ export default function StudyFlowApp() {
   function snapshot() {
     const saved = { tasks, lockedSessions, blockedDates, completed, plan, planKey, estimateHistory };
     return () => {
+      planRequest.current++;
+      setLoading(false);
       setTasks(saved.tasks);
       setEstimateHistory(saved.estimateHistory);
       setLockedSessions(saved.lockedSessions);
@@ -393,12 +418,14 @@ export default function StudyFlowApp() {
       );
       const busy = replaceBusySource(busyTime, "google", google);
       setBusyTime(busy);
+      setCalendarWarning(false);
       setCalendar({ busyEvents: google.length, calendarsScanned: imported.calendarsScanned, lastSynced: new Date() });
       setToast({
         text: `Google Calendar synced: ${plural(google.length, "event")} from ${plural(imported.calendarsScanned, "calendar")} will be protected.`,
         tone: "info",
       });
     } catch (error) {
+      setCalendarWarning(true);
       setToast({ text: error instanceof Error ? error.message : "Google Calendar could not connect.", tone: "error" });
     } finally {
       setCalendarImporting(false);
@@ -409,8 +436,14 @@ export default function StudyFlowApp() {
 
   /** Load the labelled demo week and plan it immediately, so the whole flow is visible at once. */
   function handleLoadSample() {
+    if (pendingTasks.length || tasks.some(t => t.source !== "sample")) {
+      setToast({text: "Your coursework is already here. Sample data won't replace it.", tone: "info"});
+      return;
+    }
+    const sampleZone = timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+    setTimezone(sampleZone);
     const sample = buildSampleTasks(new Date());
-    const next = { ...inputs, tasks: sample, lockedSessions: [], blockedDates: [] };
+    const next = { ...inputs, timezone: sampleZone, tasks: sample, lockedSessions: [], blockedDates: [] };
     setTasks(sample);
     setLockedSessions([]);
     setBlockedDates([]);
@@ -438,8 +471,9 @@ export default function StudyFlowApp() {
     setToast({ text: "Sample data cleared.", tone: "info" });
   }
 
-  function handleCanvasImport({ tasks: imported, reviewedIds, busy }: CanvasImport) {
+  function handleCanvasImport({ tasks: imported, pending, reviewedIds, busy }: CanvasImport) {
     const reviewed = new Set(reviewedIds);
+    setPendingTasks(current => [...current.filter(t => !reviewed.has(t.id)), ...pending]);
     // Class meetings from the Canvas feed replace the previous Canvas busy time.
     if (busy) setBusyTime((current) => replaceBusySource(current, "canvas", busy));
     if (hasSample) setToast({ text: "Sample data cleared so it doesn’t mix with your real coursework.", tone: "info" });
@@ -511,6 +545,23 @@ export default function StudyFlowApp() {
           onOpenCanvas={() => setCanvasOpen(true)}
         />
 
+        <FlowHealthCard plan={plan} stale={stale} loading={loading} timezone={timezone}
+          pending={pendingTasks} tasks={tasks} calendarWarning={calendarWarning}
+          onTimezone={zone => {
+            setTimezone(zone);
+            setTasks(current => current.map(t => t.due_at ? {...t, due_date: toLocalParts(t.due_at, zone).date, due_time: toLocalParts(t.due_at, zone).time} : t));
+          }} onGenerate={handleGenerate}
+          onDate={(id, due_date) => {
+            const item = pendingTasks.find(t => t.id === id);
+            if (!item) return;
+            setTasks(current => [...withoutSample(current), { ...item, due_date, due_time: null }]);
+            setPendingTasks(current => current.filter(t => t.id !== id));
+          }}
+          onRemove={id => {
+            const saved = pendingTasks;
+            setPendingTasks(current => current.filter(t => t.id !== id));
+            setToast({ text: "Pending assignment removed.", tone: "info", action: { label: "Undo", onClick: () => setPendingTasks(saved) } });
+          }} />
         <TodayOverview
           now={now}
           tasks={tasks}
@@ -606,7 +657,8 @@ export default function StudyFlowApp() {
           <CanvasModal
             now={now}
             connection={canvas}
-            existingTasks={canvasTasks}
+            existingTasks={[...canvasTasks, ...pendingTasks]}
+            timezone={timezone}
             completedIds={completed.map((item) => item.id)}
             onClose={closeCanvas}
             onConnected={setCanvas}

@@ -73,5 +73,7 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Domain regression tests
+        run: npm test
       - name: Build
         run: npm run build

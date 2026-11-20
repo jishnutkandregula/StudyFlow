@@ -19,7 +19,7 @@ import { ApiError } from "../../lib/http";
 import { eventToBusy } from "../../lib/busyTime";
 import { type Estimate, requestEstimates } from "../../lib/estimatesApi";
 import { estimateFromPoints, plural, relativeTime, toLocalParts } from "../../lib/format";
-import type { BusyBlock, CanvasConnection, Task } from "../../lib/types";
+import type { BusyBlock, CanvasConnection, Task, PendingTask } from "../../lib/types";
 import { Icon } from "../Icon";
 import { AssignmentReview, isSchedulable, type ReviewItem } from "./AssignmentReview";
 
@@ -28,6 +28,7 @@ type Step = "feed" | "url" | "token" | "connecting" | "loading" | "courses" | "s
 export type CanvasImport = {
   /** Canvas tasks to keep in the plan after review. */
   tasks: Task[];
+  pending: PendingTask[];
   /** Every Canvas task id the student reviewed; ids not in `tasks` were excluded. */
   reviewedIds: string[];
   /** Class meetings from the Canvas feed (null when this sync had none to offer). */
@@ -36,8 +37,9 @@ export type CanvasImport = {
 
 type Props = {
   now: Date | null;
+  timezone?: string | null;
   connection: CanvasConnection | null;
-  existingTasks: Task[];
+  existingTasks: (Task | PendingTask)[];
   /** Canvas task ids the student already finished in StudyFlow. */
   completedIds: string[];
   onClose: () => void;
@@ -52,20 +54,23 @@ const taskId = (assignment: CanvasAssignment) => `canvas-${assignment.id}`;
 function toReviewItems(
   assignments: CanvasAssignment[],
   courses: CanvasCourse[],
-  existing: Task[],
+  existing: (Task | PendingTask)[],
   completedIds: Set<string>,
   now: Date,
   estimates: Map<string, Estimate>,
+  timezone?: string | null,
 ): ReviewItem[] {
   const seen = new Set<string>();
   return assignments.flatMap((assignment) => {
     const id = taskId(assignment);
     if (seen.has(id)) return [];
     seen.add(id);
-    if (assignment.due_at && new Date(assignment.due_at) <= now) return [];
+    // Overdue work remains visible for explicit review.
     const course = courses.find((c) => c.id === assignment.course_id);
     const prior = existing.find((task) => task.id === id);
-    const due = assignment.due_at ? toLocalParts(assignment.due_at) : null;
+    const hasOffset = Boolean(assignment.due_at && /(?:Z|[+-]\d{2}:\d{2})$/.test(assignment.due_at));
+    const due = assignment.due_at ? (hasOffset ? toLocalParts(assignment.due_at, timezone) :
+      {date: assignment.due_at.slice(0, 10), time: assignment.due_at.slice(11, 19) || null}) : null;
     const guess = estimates.get(id);
     // A re-sync keeps the student's number; a new assignment starts from the estimator.
     const suggested = guess?.minutes ?? estimateFromPoints(assignment.points_possible);
@@ -77,10 +82,11 @@ function toReviewItems(
         ? course.course_code && course.course_code !== course.name ? `${course.course_code} · ${course.name}` : course.name
         : `Course ${assignment.course_id}`,
       dueDate: due?.date ?? null,
+      dueAt: hasOffset ? assignment.due_at : null,
       dueTime: due?.time ?? null,
       points: assignment.points_possible ?? null,
       url: assignment.html_url ?? null,
-      include: prior ? true : Boolean(due) && !completedIds.has(id),
+      include: prior ? true : !completedIds.has(id),
       estimate: String(prior?.estimated_minutes ?? suggested),
       description: assignment.description ?? null,
       category: prior?.category ?? guess?.category ?? null,
@@ -88,14 +94,14 @@ function toReviewItems(
       confidence: prior ? null : guess?.confidence ?? null,
       baseEstimate: prior?.original_estimate ?? guess?.base_minutes ?? null,
       suggested: prior ? null : suggested,
-      manualDueDate: prior && !due ? prior.due_date : "",
+      manualDueDate: prior && !due ? prior.due_date ?? "" : "",
       alreadyInPlan: Boolean(prior),
       finished: completedIds.has(id),
     }];
   }).sort((a, b) => `${a.dueDate ?? "9999"}${a.dueTime ?? ""}`.localeCompare(`${b.dueDate ?? "9999"}${b.dueTime ?? ""}`));
 }
 
-function toTask(item: ReviewItem, courses: CanvasCourse[], existing: Task[]): Task {
+function toTask(item: ReviewItem, courses: CanvasCourse[], existing: (Task | PendingTask)[]): Task {
   const course = courses.find((c) => c.id === item.courseId);
   const prior = existing.find((task) => task.id === item.id);
   return {
@@ -103,6 +109,7 @@ function toTask(item: ReviewItem, courses: CanvasCourse[], existing: Task[]): Ta
     title: item.title,
     course: course?.course_code ?? item.courseLabel,
     due_date: item.dueDate ?? item.manualDueDate,
+    due_at: item.dueDate ? item.dueAt : null,
     due_time: item.dueDate ? item.dueTime : null,
     estimated_minutes: Number(item.estimate),
     priority: 3,
@@ -118,7 +125,7 @@ function toTask(item: ReviewItem, courses: CanvasCourse[], existing: Task[]): Ta
   };
 }
 
-export function CanvasModal({ now, connection, existingTasks, completedIds, onClose, onConnected, onDisconnected, onImport }: Props) {
+export function CanvasModal({ now, timezone, connection, existingTasks, completedIds, onClose, onConnected, onDisconnected, onImport }: Props) {
   const [step, setStep] = useState<Step>(connection ? "done" : "feed");
   const [errorReturnStep, setErrorReturnStep] = useState<Step>("feed");
   const [canvasUrl, setCanvasUrl] = useState(connection?.canvasUrl ?? "");
@@ -246,7 +253,7 @@ export function CanvasModal({ now, connection, existingTasks, completedIds, onCl
           points: assignment.points_possible ?? null,
         })),
       ).catch(() => new Map<string, Estimate>());
-      setItems(toReviewItems(result.assignments, courses, existingTasks, new Set(completedIds), new Date(), estimates));
+      setItems(toReviewItems(result.assignments, courses, existingTasks, new Set(completedIds), new Date(), estimates, timezone));
       setClassBusy(result.busy ? result.busy.flatMap((event) => eventToBusy(event.start, event.end, "Class", "canvas")) : null);
       onConnected({ displayName, canvasUrl, method, lastSynced: new Date() });
       setStep("assignments");
@@ -267,11 +274,12 @@ export function CanvasModal({ now, connection, existingTasks, completedIds, onCl
 
   function confirmImport() {
     const kept = items.filter((item) => item.include && isSchedulable(item));
-    onImport({ tasks: kept.map((item) => toTask(item, courses, existingTasks)), reviewedIds: items.map((item) => item.id), busy: classBusy });
-    const skipped = items.filter((item) => !item.dueDate && !(item.include && isSchedulable(item))).length;
+    const pending = items.filter(item => item.include && !item.dueDate && !item.manualDueDate).map(item => ({ ...toTask(item, courses, existingTasks), due_date: null, due_time: null, due_at: null }));
+    onImport({ pending, tasks: kept.map((item) => toTask(item, courses, existingTasks)), reviewedIds: items.map((item) => item.id), busy: classBusy });
+    const skipped = pending.length;
     setSummary(
       `${plural(kept.length, "assignment")} from ${plural(selectedCourses.size, "course")} ${kept.length === 1 ? "is" : "are"} in your plan.` +
-        (skipped ? ` ${plural(skipped, "undated assignment")} left out.` : ""),
+        (skipped ? ` ${plural(skipped, "undated assignment")} saved under Needs a deadline.` : ""),
     );
     setStep("done");
   }
@@ -479,7 +487,7 @@ export function CanvasModal({ now, connection, existingTasks, completedIds, onCl
             fromFeed={method === "feed"}
             now={now}
             onChange={(id, changes) => setItems((current) => current.map((item) => (item.id === id ? { ...item, ...changes } : item)))}
-            onSetAll={(include) => setItems((current) => current.map((item) => ({ ...item, include: include && Boolean(item.dueDate || item.manualDueDate) })))}
+            onSetAll={(include) => setItems((current) => current.map((item) => ({ ...item, include })))}
             onConfirm={confirmImport}
           />
         )}

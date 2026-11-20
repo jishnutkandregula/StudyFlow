@@ -9,6 +9,7 @@ export type Task = {
   course: string;
   /** Local due date, YYYY-MM-DD. */
   due_date: string;
+  due_at?: string | null;
   /** Local due time, HH:MM:SS, or null when only the date is known. */
   due_time: string | null;
   estimated_minutes: number;
@@ -43,7 +44,7 @@ export type Session = {
 
 export type LockedSession = { task_id: string; starts_at: string; ends_at: string };
 
-export type PlanHealth = "on_track" | "tight" | "at_risk" | "not_recoverable";
+export type PlanHealth = "on_track" | "tight" | "at_risk" | "overloaded";
 
 export type RiskLevel = "low" | "medium" | "high";
 
@@ -57,7 +58,27 @@ export type UnscheduledItem = {
   recoverable?: boolean;
 };
 
+export type PendingTask = Omit<Task, "due_date" | "due_time" | "due_at"> & { due_date: null; due_time: null; due_at?: null };
+export type DeadlineCapacity = {
+  deadline: string; task_ids: string[]; required_minutes: number;
+  capacity_upper_bound_minutes: number; calendar_capacity_minutes: number;
+  insertable_buffer_minutes: number; slack_minutes: number; buffer_ratio: number | null;
+};
+export type FlowHealth = {
+  assessment_version: number; input_revision: string; as_of: string; timezone: string;
+  horizon_start: string; horizon_end: string; status: PlanHealth | null;
+  completeness: "complete" | "partial" | "empty";
+  feasibility: "scheduled" | "proven_infeasible" | "unresolved";
+  required_minutes: number; scheduled_minutes: number; unscheduled_minutes: number;
+  calendar_capacity_minutes: number; focus_capacity_upper_bound_minutes: number;
+  insertable_buffer_minutes: number; buffer_ratio: number | null;
+  deadlines: DeadlineCapacity[]; bottleneck: DeadlineCapacity | null;
+  daily: {date: string; calendar_capacity_minutes: number; scheduled_minutes: number;
+    insertable_buffer_minutes: number; daily_cap_minutes: number; excluded_minutes: number}[];
+  reasons: {code: string; task_ids?: string[]}[]; summary: string; limitations: string[];
+};
 export type Plan = {
+  flow_health?: FlowHealth | null;
   sessions: Session[];
   unscheduled: UnscheduledItem[];
   scheduled_minutes: number;
@@ -86,7 +107,7 @@ export type ProtectedBlock = {
 };
 
 export type BusySource = "google" | "canvas";
-export type BusyBlock = { date: string; start_time: string; end_time: string; label: string; source?: BusySource };
+export type BusyBlock = { starts_at?: string; ends_at?: string; date: string; start_time: string; end_time: string; label: string; source?: BusySource };
 
 /** Form-friendly preferences: numeric fields stay strings while the user edits them. */
 export type Preferences = {

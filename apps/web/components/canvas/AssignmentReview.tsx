@@ -9,6 +9,7 @@ export type ReviewItem = {
   courseId: string;
   courseLabel: string;
   dueDate: string | null;
+  dueAt: string | null;
   dueTime: string | null;
   points: number | null;
   url: string | null;
@@ -46,13 +47,12 @@ export function isSchedulable(item: ReviewItem) {
 
 function Row({ item, now, onChange }: { item: ReviewItem; now: Date | null; onChange: Props["onChange"] }) {
   const undated = !item.dueDate;
-  const checkboxDisabled = undated && !item.manualDueDate;
+
   return (
     <li className={`review-row${item.include ? "" : " excluded"}`}>
       <input
         type="checkbox"
         checked={item.include}
-        disabled={checkboxDisabled}
         onChange={(e) => onChange(item.id, { include: e.target.checked })}
         aria-label={`Include ${item.title}`}
       />
@@ -152,7 +152,7 @@ export function AssignmentReview({ items, fromFeed = false, now, onChange, onSet
             {undated.length > 0 && (
               <section>
                 <h3 className="undated-heading"><Icon name="alert" /> No due date ({undated.length})</h3>
-                <p className="review-note">Canvas doesn’t list a deadline for these. Pick a date to plan them, or leave them out.</p>
+                <p className="review-note">Canvas doesn’t list a deadline for these. Selected assignments without dates are saved under Needs a deadline. Pick a date when you know it.</p>
                 <ul>{undated.map((item) => <Row key={item.id} item={item} now={now} onChange={onChange} />)}</ul>
               </section>
             )}
@@ -165,7 +165,7 @@ export function AssignmentReview({ items, fromFeed = false, now, onChange, onSet
           <strong>{plural(selected.length, "assignment")}</strong> · {formatHours(totalMinutes)} estimated
         </span>
         <button className="glow-button" onClick={onConfirm}>
-          {selected.length ? `Add ${selected.length} to plan` : "Continue without importing"} <Icon name="arrow" />
+          {selected.length ? `Add ${selected.length} to plan` : "Save review"} <Icon name="arrow" />
         </button>
       </div>
     </div>

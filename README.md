@@ -59,6 +59,18 @@ Student-approved calendar updates
 
 ## Project status
 
+Redesign branch note: the academic-recovery direction and split SF monogram are approved.
+Foundations and the approved [Flow Health design](docs/FLOW_HEALTH.md) are implemented locally,
+not deployed. Flow Health compares remaining work with capacity before each deadline and shows
+usable reserve, unplaced work, and the limiting deadline. Students confirm a workspace timezone;
+undated assignments remain saved in “Needs a deadline” and qualify the assessment as partial.
+Legacy saved `not_recoverable` values continue loading as **Overloaded**.
+
+See [validation and release limitations](docs/VALIDATION.md), the
+[foundations audit](docs/FOUNDATIONS_AUDIT.md), and the
+[recovery simulator proposal awaiting approval](docs/RECOVERY_SIMULATOR.md).
+The cinematic redesign, generated assets, recovery simulator, and assistant are not implemented.
+
 Working MVP. A student can:
 
 1. Connect **Canvas** by pasting its calendar feed link (or a personal access token), choose
@@ -68,7 +80,7 @@ Working MVP. A student can:
    busy time.
 3. Set availability, sleep, meals, recurring commitments, focus length, and a daily cap.
 4. Generate an explainable plan: sessions grouped by day, a "Why?" for each, and a four-level
-   schedule health (on track, tight, at risk, not recoverable) with a reason.
+   schedule health (on track, tight, at risk, overloaded) with a reason.
 5. Replan as life happens: mark a session done, add 30 minutes, lock a session in place, or take
    today off. Every change shows what moved, and every change can be undone.
 6. Come back later: the workspace autosaves, and Canvas re-syncs in one click.
@@ -77,7 +89,9 @@ Working MVP. A student can:
 8. Use it in light or dark mode. The landing page at `/` shows the planner working on a sample
    week; the app itself lives at `/app` (`/app?sample=1` opens it with the sample week loaded).
 
-Next: accounts across devices, and optional study blocks written to Google Calendar.
+Next: the explainable recovery simulator, subject to design approval. Assignment decomposition,
+workload calibration improvements, contextual recommendations, optional Calendar write-back,
+and a verified-data assistant follow in that order.
 See the [product vision](docs/PRODUCT_VISION.md) for the full gap analysis.
 
 ## Run locally
@@ -123,7 +137,8 @@ permissions, gitignored) so saved Canvas connections survive API reloads.
 - **Sessions:** StudyFlow has no accounts yet. Each browser gets an anonymous session in an
   `HttpOnly`, `SameSite=Lax` cookie, and the server stores only a hash of its id. Writes also
   require a custom header, which blocks cross-site request forgery.
-- **What's saved:** coursework, settings, the current plan, and Google Calendar busy *times*.
+- **What's saved:** coursework (including undated work), settings, confirmed workspace timezone,
+  the current plan and Flow Health assessment, and Google Calendar busy *times*.
   Calendar event titles never leave the browser.
 - **Canvas token:** sent once, encrypted at rest, never logged, never returned to the browser.
   If Canvas rejects it later, StudyFlow deletes it and asks you to reconnect.
@@ -149,7 +164,7 @@ private calendar feed, which lists each assignment's due date and course.
 
 The feed has no point values or submission status, so you set estimates during review and mark work
 done in StudyFlow. The link is private, so StudyFlow treats it like a password: it's validated
-(HTTPS, a public host, and the exact `/feeds/calendars/user_….ics` path), stored encrypted, never
+(HTTPS, hostname checks, and the exact `/feeds/calendars/user_….ics` path), stored encrypted, never
 logged or returned to the browser, and deleted when you disconnect. If you reset the feed in
 Canvas, StudyFlow forgets the old link and asks you to reconnect.
 
@@ -181,7 +196,8 @@ tokens. Use the calendar feed (Option A) instead.
 
 After choosing courses, StudyFlow lists every upcoming assignment with its due date, points (token
 connections), and a time estimate with the reason behind it (see [How estimates work](#how-estimates-work)). Untick anything you don't want planned, adjust estimates, and
-pick dates for assignments Canvas has no due date for. Syncing again keeps the estimates you set.
+pick dates for assignments Canvas has no due date for, or keep them in “Needs a deadline.”
+Undated work is saved but excluded from capacity totals. Syncing again keeps the estimates you set.
 
 ### Token permissions
 
@@ -237,6 +253,8 @@ cd apps/api && .venv/bin/python -m pytest tests -q && .venv/bin/python -m ruff c
 cd apps/web && npm run typecheck && npm run build
 ```
 
+Web domain regressions: `cd apps/web && npm test` (Node 22.15+ or 24).
+
 ## Documentation
 
 - [Product vision and roadmap](docs/PRODUCT_VISION.md) — source of truth
@@ -250,7 +268,8 @@ cd apps/web && npm run typecheck && npm run build
 
 ## Working name
 
-“StudyFlow” is currently the repository and working name. A distinct public product name will be selected before launch.
+StudyFlow is the product name. Its direction is an academic recovery engine, centred on
+explainable Flow Health and student-controlled recovery.
 
 ## License
 

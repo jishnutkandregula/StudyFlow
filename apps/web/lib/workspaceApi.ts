@@ -1,4 +1,6 @@
 import { apiFetch } from "./http";
+import { serializeBusyTime } from "./busyTime";
+import { normalizePlan, type StoredPlan } from "./health";
 import type {
   BusyBlock,
   CalendarConnection,
@@ -11,10 +13,13 @@ import type {
   Preferences,
   ProtectedBlock,
   Task,
+  PendingTask,
 } from "./types";
 
 /** Everything StudyFlow saves for a browser session. Mirrors apps/api/app/workspace.py. */
 export type WorkspaceState = {
+  timezone?: string | null;
+  pendingTasks?: PendingTask[];
   tasks: Task[];
   completed: CompletedTask[];
   availability: DailyAvailability[];
@@ -31,6 +36,8 @@ export type WorkspaceState = {
 };
 
 type WorkspaceDto = {
+  timezone?: string | null;
+  pending_tasks?: PendingTask[];
   version: 1;
   tasks: Task[];
   completed: CompletedTask[];
@@ -41,7 +48,7 @@ type WorkspaceDto = {
   locked_sessions: LockedSession[];
   blocked_dates: string[];
   calendar: { busy_events: number; calendars_scanned: number; last_synced: string } | null;
-  plan: Plan | null;
+  plan: StoredPlan | null;
   plan_key: string;
   estimate_history?: EstimateSample[];
   onboarded_at?: string | null;
@@ -73,6 +80,8 @@ export async function loadWorkspace(): Promise<LoadedWorkspace> {
         }
       : null,
     state: ws && {
+      timezone: ws.timezone ?? null,
+      pendingTasks: ws.pending_tasks ?? [],
       tasks: ws.tasks,
       completed: ws.completed,
       availability: ws.availability.length === 7 ? ws.availability : undefined,
@@ -84,7 +93,7 @@ export async function loadWorkspace(): Promise<LoadedWorkspace> {
       calendar: ws.calendar
         ? { busyEvents: ws.calendar.busy_events, calendarsScanned: ws.calendar.calendars_scanned, lastSynced: new Date(ws.calendar.last_synced) }
         : null,
-      plan: ws.plan,
+      plan: ws.plan ? normalizePlan(ws.plan) : null,
       planKey: ws.plan_key,
       estimateHistory: ws.estimate_history ?? [],
       onboardedAt: ws.onboarded_at ?? null,
@@ -95,13 +104,15 @@ export async function loadWorkspace(): Promise<LoadedWorkspace> {
 export async function saveWorkspace(state: WorkspaceState): Promise<Date> {
   const body: WorkspaceDto = {
     version: 1,
+    timezone: state.timezone ?? null,
+    pending_tasks: state.pendingTasks ?? [],
     tasks: state.tasks,
     completed: state.completed,
     availability: state.availability,
     preferences: state.preferences,
     protected_blocks: state.protectedBlocks,
     // Event titles never leave the browser; only when someone is busy matters.
-    busy_time: state.busyTime.map((block) => ({ ...block, label: "Calendar event" })),
+    busy_time: serializeBusyTime(state.busyTime),
     locked_sessions: state.lockedSessions,
     blocked_dates: state.blockedDates,
     calendar: state.calendar
