@@ -136,7 +136,7 @@ async def fetch_feed(feed_url: str) -> str:
                             message="That calendar feed is too large to import.",
                         )
                     chunks.append(chunk)
-    except (httpx.ConnectError, httpx.TimeoutException) as err:
+    except httpx.RequestError as err:
         raise CanvasError(
             code=CanvasErrorCode.UNREACHABLE,
             message="StudyFlow couldn't reach Canvas. Check the link and try again.",

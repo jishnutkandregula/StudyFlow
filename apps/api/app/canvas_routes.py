@@ -95,7 +95,7 @@ async def connect_canvas(
         logger.info("Canvas connect failed: %s", error.code.value)
         return _canvas_error_response(error)
     except Exception:
-        logger.exception("Unexpected error during Canvas connect")
+        logger.error("Unexpected error during Canvas connect")
         return _unexpected()
     storage.save_canvas_connection(
         record.id_hash, canvas_url, display_name, crypto.encrypt(request.access_token)
@@ -125,7 +125,7 @@ async def connect_canvas_feed(
         logger.info("Canvas feed connect failed: %s", error.code.value)
         return _canvas_error_response(error)
     except Exception:
-        logger.exception("Unexpected error during Canvas feed connect")
+        logger.error("Unexpected error during Canvas feed connect")
         return _unexpected()
     display_name = parsed.calendar_name or "your Canvas calendar"
     canvas_url = feed_base_url(feed_url)
@@ -160,7 +160,7 @@ async def list_courses(
     except CanvasError as error:
         return _handle_stored_token_error(record, error, "courses")
     except Exception:
-        logger.exception("Unexpected error listing Canvas courses")
+        logger.error("Unexpected error listing Canvas courses")
         return _unexpected()
     return CanvasConnectResponse(
         display_name=record.canvas_display_name or "",
@@ -205,7 +205,7 @@ async def sync_canvas(
     except CanvasError as error:
         return _handle_stored_token_error(record, error, "sync")
     except Exception:
-        logger.exception("Unexpected error during Canvas sync")
+        logger.error("Unexpected error during Canvas sync")
         return _unexpected()
     storage.mark_canvas_synced(record.id_hash)
     return CanvasSyncResponse(

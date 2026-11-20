@@ -215,7 +215,9 @@ def test_connect_feed_rejects_a_non_feed_link(session_client) -> None:
     assert session_client.get("/api/v1/workspace").json()["canvas"] is None
 
 
-def test_feed_courses_and_sync_use_the_stored_link(session_client) -> None:
+def test_feed_courses_and_sync_use_the_stored_link(session_client, monkeypatch) -> None:
+    # The fixed feed fixture must not expire with the machine clock.
+    monkeypatch.setattr("app.canvas_routes.parse_feed", lambda text: parse_feed(text, now=NOW))
     _connect_feed(session_client)
     with patch("app.canvas_routes.fetch_feed", new_callable=AsyncMock) as mock_fetch:
         mock_fetch.return_value = FEED

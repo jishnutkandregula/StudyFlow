@@ -5,9 +5,9 @@ Security model
 - Tokens are accepted from the frontend request body and used only for the
   duration of that request. They are never logged, never stored, and never
   echoed back in a response.
-- Canvas instance URLs are validated against an SSRF allowlist before any
-  outbound request is made. Only HTTPS URLs with public-routable hostnames
-  are permitted (see _validate_canvas_url).
+- Canvas instance URLs receive HTTPS/hostname validation. This is not a
+  complete SSRF defense: DNS results are not pinned or filtered yet. See
+  docs/FOUNDATIONS_AUDIT.md before treating arbitrary hostnames as safe.
 - This module is intentionally stateless. A future OAuth implementation can
   replace the token argument with a provider abstraction without changing
   the calling interface.
@@ -17,8 +17,8 @@ Limitations (development mode)
 - Authentication is personal-access-token only. Canvas OAuth is not yet
   implemented. Institutions that restrict third-party API access entirely
   will not be reachable from this integration.
-- Credentials are not persisted between browser sessions. Students must
-  re-enter their token each time.
+- This client does not persist credentials; the route/storage layer encrypts
+  the connection for subsequent syncs.
 """
 
 from __future__ import annotations
@@ -64,9 +64,7 @@ def _validate_canvas_url(raw_url: str) -> str:
     - A bare hostname gets https:// prepended; http:// is upgraded.
     - Must be HTTPS (other schemes are rejected).
     - Hostname must not be localhost or an IP address literal.
-    - Hostname must not resolve to a private or loopback network range
-      (checked via DNS only if the hostname looks like an IP; literal IPs
-      are rejected directly to prevent SSRF).
+    - Literal IP addresses are rejected; DNS resolution is not validated here.
     - Trailing slashes are stripped.
     """
     url = raw_url.strip().rstrip("/")
@@ -85,6 +83,12 @@ def _validate_canvas_url(raw_url: str) -> str:
 
     parsed = urlparse(url)
     hostname = parsed.hostname or ""
+
+    if parsed.username is not None or parsed.password is not None:
+        raise CanvasError(
+            code=CanvasErrorCode.INVALID_URL,
+            message="Use the Canvas hostname without embedded credentials.",
+        )
 
     if not hostname:
         raise CanvasError(
@@ -151,7 +155,23 @@ async def _paginate(
     items: list[dict[str, Any]] = []
     next_url: str | None = url
     page = 0
+    origin = urlparse(url)
+    seen: set[str] = set()
     while next_url and page < _MAX_PAGES:
+        target = urlparse(next_url)
+        if (
+            target.scheme != "https"
+            or target.netloc != origin.netloc
+            or target.path != origin.path
+            or target.username is not None
+            or target.password is not None
+            or next_url in seen
+        ):
+            raise CanvasError(
+                code=CanvasErrorCode.CANVAS_ERROR,
+                message="Canvas returned an invalid pagination link. Nothing was imported.",
+            )
+        seen.add(next_url)
         response = await client.get(next_url, headers=headers, params=params if page == 0 else None)
         if response.status_code == 401:
             raise CanvasError(
@@ -168,11 +188,27 @@ async def _paginate(
                 code=CanvasErrorCode.CANVAS_ERROR,
                 message=f"Canvas returned an unexpected error (HTTP {response.status_code}).",
             )
-        payload = response.json()
-        if isinstance(payload, list):
-            items.extend(payload)
+        try:
+            payload = response.json()
+        except ValueError as err:
+            raise CanvasError(
+                code=CanvasErrorCode.CANVAS_ERROR,
+                message="Canvas returned unreadable data. Nothing was imported.",
+            ) from err
+        if not isinstance(payload, list) or not all(isinstance(item, dict) for item in payload):
+            raise CanvasError(
+                code=CanvasErrorCode.CANVAS_ERROR,
+                message="Canvas returned incomplete data. Nothing was imported.",
+            )
+        items.extend(payload)
         next_url = _next_url(response.headers.get("link"))
         page += 1
+    if next_url:
+        raise CanvasError(
+            code=CanvasErrorCode.CANVAS_ERROR,
+            message="Canvas returned too many pages. Select fewer courses and try again; "
+            "nothing was imported.",
+        )
     return items
 
 
@@ -236,7 +272,7 @@ async def fetch_courses(base_url: str, token: str) -> list[CanvasCourse]:
                     "include[]": ["term"],
                 },
             )
-        except (httpx.ConnectError, httpx.TimeoutException) as err:
+        except httpx.RequestError as err:
             raise CanvasError(
                 code=CanvasErrorCode.UNREACHABLE,
                 message="Could not reach Canvas. Check the URL and your network.",
@@ -290,10 +326,10 @@ async def fetch_assignments(
                     },
                 )
             except CanvasError:
-                # A single course failure (e.g. no access) should not abort the
-                # whole sync. The caller receives whatever succeeded.
-                continue
-            except (httpx.ConnectError, httpx.TimeoutException) as err:
+                # A partial workload must never look like a successful, complete sync.
+                # In particular, let revoked tokens reach the route's reconnect handler.
+                raise
+            except httpx.RequestError as err:
                 raise CanvasError(
                     code=CanvasErrorCode.UNREACHABLE,
                     message="Lost connection to Canvas mid-sync.",
