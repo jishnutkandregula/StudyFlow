@@ -18,6 +18,7 @@ import type {
 
 /** Everything StudyFlow saves for a browser session. Mirrors apps/api/app/workspace.py. */
 export type WorkspaceState = {
+  dailyCapOverrides?: Record<string, number>;
   timezone?: string | null;
   pendingTasks?: PendingTask[];
   tasks: Task[];
@@ -36,6 +37,7 @@ export type WorkspaceState = {
 };
 
 type WorkspaceDto = {
+  daily_cap_overrides?: Record<string, number>;
   timezone?: string | null;
   pending_tasks?: PendingTask[];
   version: 1;
@@ -81,6 +83,7 @@ export async function loadWorkspace(): Promise<LoadedWorkspace> {
       : null,
     state: ws && {
       timezone: ws.timezone ?? null,
+      dailyCapOverrides: ws.daily_cap_overrides ?? {},
       pendingTasks: ws.pending_tasks ?? [],
       tasks: ws.tasks,
       completed: ws.completed,
@@ -105,6 +108,7 @@ export async function saveWorkspace(state: WorkspaceState): Promise<Date> {
   const body: WorkspaceDto = {
     version: 1,
     timezone: state.timezone ?? null,
+    daily_cap_overrides: state.dailyCapOverrides ?? {},
     pending_tasks: state.pendingTasks ?? [],
     tasks: state.tasks,
     completed: state.completed,

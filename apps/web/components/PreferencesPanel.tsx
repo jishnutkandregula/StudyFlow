@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { DailyAvailability, Preferences, ProtectedBlock } from "../lib/types";
+import type { BusyBlock, DailyAvailability, Preferences, ProtectedBlock } from "../lib/types";
 import { Icon } from "./Icon";
 
 type Props = {
+  manualBusy?: BusyBlock[];
+  onRemoveManualBusy?: (block: BusyBlock) => void;
+  dailyCapOverrides?: Record<string, number>;
+  onRemoveDailyCap?: (day: string) => void;
   availability: DailyAvailability[];
   onAvailabilityChange: (day: number, changes: Partial<DailyAvailability>) => void;
   preferences: Preferences;
@@ -82,6 +86,14 @@ export function PreferencesPanel(props: Props) {
               <label>Focus block (min)<input min="25" max="120" step="5" type="number" value={preferences.focus_session_minutes} onChange={(e) => set({ focus_session_minutes: e.target.value })} /></label>
               <label>Daily cap (min)<input min="60" max="720" step="30" type="number" value={preferences.max_study_minutes_per_day} onChange={(e) => set({ max_study_minutes_per_day: e.target.value })} /></label>
             </div>
+            {Object.entries(props.dailyCapOverrides ?? {}).length > 0 && <section aria-label="Selected-day study caps"><h3>Selected-day study caps</h3>
+              {Object.entries(props.dailyCapOverrides ?? {}).sort().map(([day, cap]) => <p key={day}>{day}: {cap} minutes <button className="text-button" onClick={() => props.onRemoveDailyCap?.(day)}>Remove cap for {day}</button></p>)}
+              <p>These override your usual daily cap on the named dates. Removing one makes the current plan need reassessment.</p>
+            </section>}
+            {Boolean(props.manualBusy?.length) && <section aria-label="One-time unavailable hours"><h3>One-time unavailable hours</h3>
+              {props.manualBusy?.map((block, index) => <p key={`${block.date}-${index}`}>{block.date}: {toInput(block.start_time)}–{toInput(block.end_time)} <button className="text-button" onClick={() => props.onRemoveManualBusy?.(block)}>Remove unavailable hours for {block.date}</button></p>)}
+              <p>These times came from your recovery choices. Removing one makes the plan need reassessment.</p>
+            </section>}
             <p className="field-hint">Recurring commitments (work, practice, clubs) never get study sessions.</p>
             <div className="protected-form">
               <input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} placeholder="e.g. Work shift" aria-label="Commitment name" />

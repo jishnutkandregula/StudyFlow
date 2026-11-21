@@ -106,7 +106,7 @@ export type ProtectedBlock = {
   end_time: string;
 };
 
-export type BusySource = "google" | "canvas";
+export type BusySource = "google" | "canvas" | "manual";
 export type BusyBlock = { starts_at?: string; ends_at?: string; date: string; start_time: string; end_time: string; label: string; source?: BusySource };
 
 /** Form-friendly preferences: numeric fields stay strings while the user edits them. */

@@ -10,7 +10,8 @@ const sections = [
   {
     heading: "What StudyFlow stores",
     items: [
-      "Your coursework (including assignments awaiting a deadline), titles, courses, due dates, estimates, planning preferences, confirmed workspace timezone, and current plan with its Flow Health assessment, so they survive a reload.",
+      "Your coursework (including assignments awaiting a deadline), titles, courses, due dates, estimates, planning preferences (including selected-day study caps and unavailable intervals), confirmed workspace timezone, and current plan with its Flow Health assessment, so they survive a reload.",
+      "Recovery previews use your current coursework and planning constraints on the StudyFlow API. Previewing does not save a new workspace; only Apply changes the plan. No AI provider receives this data.",
       "When you’re busy according to Google Calendar: dates and times only. Event titles, descriptions, attendees, and locations are never saved; titles never leave your browser.",
       "If you connect Canvas: your school’s Canvas address, a display name, and either your calendar feed link or your personal access token, encrypted at rest. Class meeting times from Canvas are kept as busy time, without their titles.",
       "To learn your pace: for each task you finish, StudyFlow’s first estimate and the focus time you logged, with the course and kind of work (for example “lab”). Assignment instructions are read to estimate time, then discarded rather than stored.",

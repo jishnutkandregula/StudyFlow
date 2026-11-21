@@ -15,6 +15,7 @@ import type {
 } from "./types";
 
 export type PlanInputs = {
+  dailyCapOverrides?: Record<string, number>;
   timezone?: string | null;
   pendingTasks?: PendingTask[];
   tasks: Task[];
@@ -33,6 +34,7 @@ export function buildPlanRequest(inputs: PlanInputs) {
   const taskIds = new Set(tasks.map((task) => task.id));
   return {
     timezone: inputs.timezone ?? null,
+    daily_cap_overrides: inputs.dailyCapOverrides ?? {},
     pending_task_ids: (inputs.pendingTasks ?? []).map(t => t.id),
     tasks: tasks.map((task) => ({
       id: task.id,

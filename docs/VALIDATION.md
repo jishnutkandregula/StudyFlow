@@ -10,8 +10,8 @@ merged into main, or deployed. The main branch remains the automatic deployment 
 | Check | Result |
 | --- | --- |
 | `cd apps/api && .venv/bin/ruff check app tests` | Passed |
-| `cd apps/api && .venv/bin/python -m pytest -q` | Passed: 159 tests, SQLite |
-| `cd apps/web && npm test` | Passed: 7 domain regression tests |
+| `cd apps/api && .venv/bin/python -m pytest -q` | Passed: 170 tests, SQLite |
+| `cd apps/web && npm test` | Passed: 13 domain regression tests |
 | `cd apps/web && npx tsc --noEmit` | Passed |
 | `cd apps/web && npx next build` | Passed; `/`, `/app`, `/privacy` generated |
 | `git diff --check` | Passed |
@@ -42,21 +42,37 @@ by the domain-test loader experimental. None of these is a failing test.
 - Browser-domain tests cover actual TypeScript request/save/load modules using mocked fetch;
   they are not real browser interaction tests.
 
+## Recovery-specific checks
+
+Eleven API tests cover session/CSRF, shared rate limits, deterministic read-only previews,
+revalidation without workspace writes, explicit caps/unlocks, overload, privacy, unchanged
+missed-session workload, stale revisions/options, expiry, passed-session boundaries, partial
+coverage, computation budgets and cap persistence. Existing DST tests exercise the shared
+planner used by all candidates.
+
+Six additional web domain tests cover slow ordered writes, deletion draining/cancellation,
+continuing after save failure, privacy on both recovery routes, preservation of task pace/source
+metadata when applying a patch, and manual protection surviving calendar re-sync. These do
+not establish real browser Apply/Undo behavior.
+
 ## Not verified; do not call this release-ready
 
 - **Browser interaction:** the available browser backend only controls existing connected app
   panels and cannot navigate to the local site. Desktop, 375px, light/dark, keyboard, reduced
   motion, onboarding, review, Apply/Undo and screen-reader behavior have not been verified in
-  a real browser for this branch. No screenshots are claimed.
+  a real browser for this branch. A second attempt used Playwright with installed Chrome and
+  an isolated test database; Chrome exited with SIGABRT before navigation. No screenshots or
+  browser success are claimed. Both local test servers were stopped before the build.
 - **Live integrations:** no real UCSC Canvas credentials, Google OAuth test-account flow,
   production database, or physical phone were used. No secrets were requested.
 - **Postgres/Python 3.12:** not run locally; existing CI configuration must pass before release.
 - **Feed completeness/SSRF:** DNS-bound egress, recurrence/cancellation, unknown timezone and
   strict truncated-feed validation remain open findings in `FOUNDATIONS_AUDIT.md`. Health
   calculations cannot guarantee omitted imported commitments are represented.
-- **Autosave concurrency:** obsolete plan responses are guarded, but workspace writes are not
-  yet serialized or version-checked. Failed initial load and concurrent-save/delete behavior
-  need hardening and browser regression coverage before release.
+- **Autosave concurrency:** writes are now serialized within one mounted app tab, including
+  Undo. Failed initial load blocks autosave, and deletion drains active/cancels queued writes.
+  Domain regressions cover ordering, failure and deletion; browser integration and simultaneous
+  tabs remain unverified. Server revision checks for multi-tab conflicts are not implemented.
 - **Performance:** input/horizon bounds exist; no production concurrency/load test was run.
 
 ## Visual and roadmap gates
@@ -66,6 +82,7 @@ redesign were built. The walkthrough videos have not been successfully reviewed 
 reference-site timing and cursor observations are not claimed. Higgsfield generation remains
 unavailable in the connected workflow. No credits were spent.
 
-Flow Health was approved and is implemented on this branch. The recovery simulator is only
-proposed in `RECOVERY_SIMULATOR.md`; it requires the owner's approval before implementation.
+Flow Health and the recovery simulator were approved and are implemented on this branch.
+Recovery previews compare current/disrupted/proposed Flow Health, revalidate before Apply and
+retain Undo. No release or merge approval is inferred from those implementation approvals.
 Ask StudyFlow remains roadmap item 7, with no assistant route, provider, key or UI added.

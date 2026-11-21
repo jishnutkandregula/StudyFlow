@@ -1,8 +1,8 @@
 # Recovery simulator — design for approval
 
-Status: **proposal only; not implemented**. Date: 2026-11-20.
+Status: **approved by the owner; implemented locally, browser verification pending**. Date: 2026-11-20.
 Depends on the approved Flow Health assessment in `FLOW_HEALTH.md` and its release checks.
-This document is the next approval gate requested by the owner. It does not authorize an AI
+The owner approved this design in the conversation. It does not authorize an AI
 assistant, Calendar write-back, assignment decomposition, or new calibration behavior.
 
 ## Student outcome
@@ -11,7 +11,7 @@ When something changes, show the actual impact and a small set of computed recov
 before replacing the plan. Keep the deterministic planner, estimate explanations, session
 Why, change summary, and Undo. Do not promise a workable option when none fits.
 
-Example interaction (illustrative, not a claim of implemented behavior):
+Implemented interaction:
 
 1. The student selects “I can't study tonight.”
 2. StudyFlow computes the disrupted plan using the same confirmed workload and commitments.
@@ -157,9 +157,36 @@ The future Ask StudyFlow button/panel remains a visual concept only, not part of
   keyboard/focus/reduced-motion checks, and existing sample/import/onboarding regressions.
 - No landing-page claim of recovery comparison until this feature passes and ships.
 
-## Approval requested
+## Implementation and verification notes
 
-Approve the three candidate families, eight-evaluation limit, selected-day cap input,
-five-minute preview expiry plus revalidation, and preview → Apply → Undo interaction.
-Implementation begins only after the owner approves this design. The assistant remains
-roadmap item 7 and needs its own later provider/cost/design approval.
+The approved design is implemented in `app/recovery.py`, `RecoveryPanel.tsx`, and the existing
+planner/workspace paths. Both preview and revalidation require session + CSRF and share a
+20-request/ten-minute rate limit. Preview uses at most four planner calls; revalidation uses
+at most eight to recreate the old option and compare it with the current result. No preview
+state is persisted on the server.
+
+A server-chosen planning start is rounded up to the next whole minute (less than one minute
+of conservative delay). This avoids shifting every immediate session by seconds while the
+student reads a proposal. Expiry is five minutes from that assessment instant. A passed
+session boundary or changed computed evidence requires another review.
+
+The panel recomputes baseline from the submitted current inputs. An optional caller-supplied
+baseline revision is checked when present; the web panel instead guards its full current input
+key before and after every asynchronous call. Thus a student can assess newly edited inputs
+without first overwriting the saved plan. The selected result is revalidated server-side
+before Apply; a changed result is shown for review, never silently substituted.
+
+Manual unavailable intervals use the `manual` busy source so a Google/Canvas refresh does not
+erase them. Only explicitly selected locks may be removed. Per-day caps persist additively and
+are visible/removable in preferences. Existing direct +30/day-off actions remain available;
+the new “Review recovery options” entry offers their preview equivalents. Past sessions have
+separate Done and missed-session recovery controls.
+
+The save queue orders writes within one mounted app tab, including Undo, and drains active
+writes/cancels queued writes before deletion. Failed initial loading cannot autosave an empty
+workspace. Simultaneous tabs still need server revision/concurrency control before claiming
+cross-tab conflict protection.
+
+See `VALIDATION.md` for actual checks. Browser, accessibility and live integration verification
+remain outstanding; the simulator is not deployed. Ask StudyFlow remains roadmap item 7 and
+requires its own later provider/cost/design approval.

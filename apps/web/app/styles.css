@@ -789,3 +789,27 @@ nav a:hover svg{transform:scale(1.12) rotate(-4deg)}
 .flow-breakdown{list-style:none;padding:0;display:grid;gap:14px}.flow-breakdown li{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}
 .flow-breakdown span{color:var(--text-2);line-height:1.5}.flow-period{font-size:13px}
 @media(max-width:600px){.flow-metrics{grid-template-columns:1fr}.flow-health-card .glow-button{width:100%;white-space:normal}.flow-timezone{display:grid}.flow-health-card{border-radius:18px}}
+
+/* Recovery uses native modal focus behavior and contained, optional motion. */
+.recovery-open{margin:0 0 1.25rem}
+.recovery-panel{position:fixed;inset:0 0 0 auto;margin:0;width:min(560px,100%);max-width:100%;height:100dvh;max-height:100dvh;box-sizing:border-box;overflow-y:auto;padding:clamp(1.1rem,3vw,2rem);background:var(--surface-solid);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow-card)}
+.recovery-panel::backdrop{background:var(--overlay)}
+.recovery-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.recovery-panel h2{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.15;font-style:normal}
+.recovery-panel p{line-height:1.6;color:var(--text-2);margin:1rem 0}
+.recovery-panel fieldset{border:1px solid var(--line);border-radius:14px;padding:1rem;margin:1rem 0;min-width:0}
+.recovery-panel label{display:flex;flex-direction:column;gap:.4rem;margin:.8rem 0;font-size:.85rem}
+.recovery-panel input,.recovery-panel select{width:100%;min-width:0;box-sizing:border-box;padding:.65rem;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--bg);font:inherit}
+.recovery-panel .recovery-check{flex-direction:row;align-items:flex-start}
+.recovery-check input{width:1rem;flex-shrink:0;margin-top:.2rem}
+.recovery-panel summary{cursor:pointer;padding:.5rem 0}
+.recovery-panel button:focus-visible,.recovery-panel input:focus-visible,.recovery-panel select:focus-visible,.recovery-panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.recovery-panel ul{padding-left:1.2rem;line-height:1.6;overflow-wrap:anywhere}
+.recovery-option{border:1px solid var(--line);padding:1rem;border-radius:14px;margin:1rem 0}
+.recovery-option h3{margin:0 0 .75rem;font-size:1.1rem}
+.recovery-cap{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;align-items:end}
+.recovery-warning{border-left:3px solid var(--accent);padding-left:1rem}
+.missed-sessions{margin:1rem;padding:1rem;border:1px solid var(--line);border-radius:12px}
+.missed-sessions summary{cursor:pointer}.missed-sessions p{margin:.75rem 0;color:var(--text-2)}.missed-sessions button{margin:.5rem}
+@media(min-width:641px) and (prefers-reduced-motion:no-preference){.recovery-panel[open]{animation:recovery-enter .2s var(--ease-out)}@keyframes recovery-enter{from{transform:translateX(24px);opacity:0}to{transform:translateX(0);opacity:1}}}
+@media(max-width:640px){.recovery-panel{inset:auto 0 0;width:100%;height:92dvh;max-height:92dvh;border-radius:20px 20px 0 0}.recovery-panel .field-grid{grid-template-columns:1fr 1fr}.recovery-cap{grid-template-columns:1fr}.recovery-option{padding:.85rem}}

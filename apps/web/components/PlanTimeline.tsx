@@ -17,6 +17,7 @@ type Props = {
   onGenerate: () => void;
   onDismissChange: () => void;
   onDone: (session: Session) => void;
+  onMissed?: (session: Session) => void;
   onMoreTime: (session: Session) => void;
   onToggleLock: (session: Session) => void;
   onSkipToday: () => void;
@@ -94,6 +95,10 @@ export function PlanTimeline(props: Props) {
         </div>
       )}
 
+      {plan && now && props.onMissed && plan.sessions.some(s => new Date(s.ends_at) <= now) && <details className="missed-sessions"><summary>Past sessions still need a check-in</summary>
+        <p>Time passing does not mark work done. Log finished work or review recovery.</p>
+        {plan.sessions.filter(s => new Date(s.ends_at) <= now).map(s => <div key={`${s.task_id}-${s.starts_at}`}><strong>{s.task_title}</strong><span> · {new Date(s.starts_at).toLocaleString()}</span><button className="text-button" disabled={loading} onClick={() => props.onDone(s)}>Mark done</button><button className="text-button" disabled={loading} onClick={() => props.onMissed?.(s)}>I missed this session</button></div>)}
+      </details>}
       {!plan ? (
         <div className="empty-state">
           <Icon name="clock" />
@@ -102,7 +107,7 @@ export function PlanTimeline(props: Props) {
       ) : !upcoming.length ? (
         <div className="empty-state">
           <Icon name="check" />
-          <p>{plan.sessions.length ? "Every planned session is behind you." : "No sessions could be placed. Check the items below that didn’t fit."}</p>
+          <p>{plan.sessions.length ? "No future sessions remain. Check in on past sessions or review recovery." : "No sessions could be placed. Check the items below that didn’t fit."}</p>
         </div>
       ) : (
         <div className="session-days">

@@ -68,8 +68,13 @@ Legacy saved `not_recoverable` values continue loading as **Overloaded**.
 
 See [validation and release limitations](docs/VALIDATION.md), the
 [foundations audit](docs/FOUNDATIONS_AUDIT.md), and the
-[recovery simulator proposal awaiting approval](docs/RECOVERY_SIMULATOR.md).
-The cinematic redesign, generated assets, recovery simulator, and assistant are not implemented.
+[approved recovery simulator design](docs/RECOVERY_SIMULATOR.md).
+The approved recovery simulator is implemented locally: “Review recovery options” compares
+computed plans for missed sessions, unavailable time, larger estimates or new commitments.
+Optional shorter sessions, selected-day caps and specific unlocks require explicit selection.
+Apply revalidates the proposal, shows the existing change summary and provides Undo. Preview
+never saves a changed plan. Browser verification and deployment are still pending.
+The cinematic redesign, generated assets, and assistant are not implemented.
 
 Working MVP. A student can:
 
@@ -89,7 +94,7 @@ Working MVP. A student can:
 8. Use it in light or dark mode. The landing page at `/` shows the planner working on a sample
    week; the app itself lives at `/app` (`/app?sample=1` opens it with the sample week loaded).
 
-Next: the explainable recovery simulator, subject to design approval. Assignment decomposition,
+Next: finish release validation, then the approved visual work. Assignment decomposition,
 workload calibration improvements, contextual recommendations, optional Calendar write-back,
 and a verified-data assistant follow in that order.
 See the [product vision](docs/PRODUCT_VISION.md) for the full gap analysis.

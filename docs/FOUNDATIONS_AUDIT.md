@@ -60,9 +60,10 @@ now assesses cumulative deadline capacity and usable reserve; see `FLOW_HEALTH.m
    unresolved-vs-proven-infeasible classification. Imported input completeness remains separate.
 5. **Request bounds implemented:** task/interval lists are bounded and assessment is limited
    to 120 days with excluded work visible. Production load testing remains outstanding.
-6. **Concurrent UI operations/autosave:** asynchronous plan responses and saves need explicit
-   ordering tests. Source review alone does not establish that an older response cannot
-   overwrite newer edits. Do not infer this is verified from the new domain tests.
+6. **Concurrent UI operations/autosave:** plan/recovery responses reject obsolete inputs;
+   writes now serialize within one tab, and deletion drains/cancels the queue. Domain tests
+   cover slow writes, failures and deletion. Multi-tab conflicts and actual browser interaction
+   still need verification; no cross-tab concurrency guarantee is claimed.
 7. **Real integrations and responsive UI:** the handoff's real UCSC Canvas feed, live Google
    test-account flow, and physical-phone gaps remain. This turn performed no browser testing.
 
@@ -72,8 +73,8 @@ Dependencies are now installed and the required Ruff, pytest, TypeScript and Nex
 build checks have run successfully on the Mac checkout. See `VALIDATION.md` for exact counts,
 commands, versions and warnings. Python regressions are now executed, not merely syntax-checked.
 No Postgres, live integration or browser validation is claimed. Plan responses now ignore
-obsolete success/failure results, but workspace save ordering still needs a separate fix and
-regression coverage. No push or deployment is authorized.
+obsolete success/failure results. Workspace save ordering now has regression coverage, but
+real browser and multi-tab verification remain outstanding. No push or deployment is authorized.
 
 ## Visual work status
 
@@ -90,5 +91,5 @@ Higgsfield MCP is not exposed. The installed CLI reports no selected workspace, 
 workspaces failed with no response. No generation request was submitted and no credits were
 spent. Do not substitute another provider without resolving the owner's requested workflow.
 
-Flow Health was approved and implemented. Next approval: `RECOVERY_SIMULATOR.md`.
+Flow Health was approved and implemented. Recovery was also approved and implemented locally.
 Ask StudyFlow remains behind its separate later gate. Main and the deployed app are unchanged.

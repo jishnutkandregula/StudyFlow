@@ -9,6 +9,9 @@ import { Onboarding, type RhythmChoice } from "../../components/Onboarding";
 import { PlanTimeline } from "../../components/PlanTimeline";
 import { PreferencesPanel } from "../../components/PreferencesPanel";
 import { Sidebar } from "../../components/Sidebar";
+import { RecoveryPanel } from "../../components/RecoveryPanel";
+import { applyRecoveryPatch, type Disruption, type RecoveryOption } from "../../lib/recoveryApi";
+import { createSaveQueue } from "../../lib/saveQueue";
 import { FlowHealthCard } from "../../components/FlowHealthCard";
 import { TodayOverview } from "../../components/TodayOverview";
 import { Topbar } from "../../components/Topbar";
@@ -65,6 +68,12 @@ const defaultPreferences: Preferences = {
 export default function StudyFlowApp() {
   const now = useNow();
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [dailyCapOverrides, setDailyCapOverrides] = useState<Record<string, number>>({});
+  const [recovery, setRecovery] = useState<Disruption | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const deletingRef = useRef(false);
+  const saves = useRef(createSaveQueue(saveWorkspace));
   const [timezone, setTimezone] = useState<string | null>(null);
   const [pendingTasks, setPendingTasks] = useState<PendingTask[]>([]);
   const [calendarWarning, setCalendarWarning] = useState(false);
@@ -95,7 +104,7 @@ export default function StudyFlowApp() {
   const hydrated = saveStatus.state !== "loading";
   const lastSavedJson = useRef<string | null>(null);
 
-  const inputs: PlanInputs = { timezone, pendingTasks, tasks, availability, protectedBlocks, busyTime, preferences, lockedSessions, blockedDates };
+  const inputs: PlanInputs = { dailyCapOverrides, timezone, pendingTasks, tasks, availability, protectedBlocks, busyTime, preferences, lockedSessions, blockedDates };
   const todayKey = now ? toLocalParts(now.toISOString(), timezone).date : null;
   const currentKey = planInputsKey(inputs);
   const stale = Boolean(plan) && (currentKey !== planKey || Boolean(now && plan?.sessions.some(s => new Date(s.ends_at) <= now)));
@@ -113,6 +122,7 @@ export default function StudyFlowApp() {
         if (state) {
           if (state.tasks) setTasks(state.tasks);
           setTimezone(state.timezone ?? null);
+          setDailyCapOverrides(state.dailyCapOverrides ?? {});
           setPendingTasks(state.pendingTasks ?? []);
           if (state.completed) setCompleted(state.completed);
           if (state.estimateHistory) setEstimateHistory(state.estimateHistory);
@@ -133,6 +143,7 @@ export default function StudyFlowApp() {
         const fromSample = new URLSearchParams(window.location.search).get("sample") === "1";
         const empty = !state?.tasks?.length && !state?.pendingTasks?.length && !savedCanvas && !state?.calendar;
         setOnboarding(!fromSample && empty && !state?.onboardedAt);
+        setLoaded(true);
         setSaveStatus({ state: "saved", at: savedAt });
       })
       .catch(() => {
@@ -146,7 +157,7 @@ export default function StudyFlowApp() {
   }, []);
 
   const workspace: WorkspaceState = {
-    timezone, pendingTasks,
+    dailyCapOverrides, timezone, pendingTasks,
     tasks,
     completed,
     availability,
@@ -167,43 +178,56 @@ export default function StudyFlowApp() {
 
   // Autosave: debounce changes, then PUT the whole workspace. Skips the initial load.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!loaded || deleting) return;
     if (lastSavedJson.current === null) {
       lastSavedJson.current = workspaceJson;
       return;
     }
-    if (workspaceJson === lastSavedJson.current) return;
+    // Even an Undo back to the last saved value must queue a write: an older
+    // changed snapshot may still be in flight. This effect only runs on changes.
     const id = window.setTimeout(() => {
+      if (deletingRef.current) return;
+      const value = latestWorkspace.current;
+      const sentJson = JSON.stringify(value);
       setSaveStatus({ state: "saving" });
-      saveWorkspace(latestWorkspace.current)
+      saves.current.enqueue(value)
         .then((at) => {
-          lastSavedJson.current = workspaceJson;
-          setSaveStatus({ state: "saved", at });
+          if (!at || deletingRef.current) return;
+          lastSavedJson.current = sentJson;
+          if (JSON.stringify(latestWorkspace.current) === sentJson) setSaveStatus({ state: "saved", at });
         })
         .catch((error) => {
-          setSaveStatus({ state: "error", message: error instanceof Error ? error.message : "Save failed." });
+          if (!deletingRef.current && JSON.stringify(latestWorkspace.current) === sentJson) setSaveStatus({ state: "error", message: error instanceof Error ? error.message : "Save failed." });
         });
     }, SAVE_DEBOUNCE_MS);
     return () => window.clearTimeout(id);
-  }, [workspaceJson, hydrated]);
+  }, [workspaceJson, loaded, deleting]);
 
   // The landing page's "Try a sample week" link opens /app?sample=1. Load the demo
   // once the saved workspace is in, and only if this browser has no coursework yet.
   const sampleChecked = useRef(false);
   useEffect(() => {
-    if (!hydrated || sampleChecked.current) return;
+    if (!loaded || sampleChecked.current) return;
     sampleChecked.current = true;
     if (new URLSearchParams(window.location.search).get("sample") !== "1") return;
     window.history.replaceState(null, "", window.location.pathname);
     if (!tasks.length && !pendingTasks.length) handleLoadSample();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once, right after load
-  }, [hydrated]);
+  }, [loaded]);
 
   async function handleDeleteData() {
+    deletingRef.current = true;
+    setDeleting(true);
+    planRequest.current++;
+    setRecovery(null);
     try {
+      await saves.current.pauseAndDrain();
       await deleteWorkspace();
     } catch (error) {
       setToast({ text: error instanceof Error ? error.message : "Couldn’t delete your data.", tone: "error" });
+      deletingRef.current = false;
+      saves.current.resume();
+      setDeleting(false);
       return;
     }
     // Start completely fresh: a reload creates a new, empty session.
@@ -272,22 +296,50 @@ export default function StudyFlowApp() {
     void runPlan(inputs, plan ? "Replanned with your changes" : null);
   }
 
-  /** Snapshot everything a session action can touch, so a single click can undo it. */
+  function setPlanningInputs(next: PlanInputs) {
+    setTasks(next.tasks); setPendingTasks(next.pendingTasks ?? []);
+    setTimezone(next.timezone ?? null); setPreferences(next.preferences);
+    setAvailability(next.availability); setProtectedBlocks(next.protectedBlocks);
+    setBusyTime(next.busyTime); setLockedSessions(next.lockedSessions);
+    setBlockedDates(next.blockedDates); setDailyCapOverrides(next.dailyCapOverrides ?? {});
+  }
+
+  /** Restore the full workspace touched by an applied proposal, including capacity settings. */
   function snapshot() {
-    const saved = { tasks, lockedSessions, blockedDates, completed, plan, planKey, estimateHistory };
+    const saved = workspace;
     return () => {
+      if (deletingRef.current) return;
       planRequest.current++;
       setLoading(false);
-      setTasks(saved.tasks);
+      setPlanningInputs(saved);
       setEstimateHistory(saved.estimateHistory);
-      setLockedSessions(saved.lockedSessions);
-      setBlockedDates(saved.blockedDates);
       setCompleted(saved.completed);
+      setCalendar(saved.calendar);
+      setOnboardedAt(saved.onboardedAt);
       setPlan(saved.plan);
       setPlanKey(saved.planKey);
       setChange(null);
       setToast({ text: "Undone.", tone: "info" });
     };
+  }
+
+  function openRecovery(disruption: Disruption) {
+    planRequest.current++;
+    setLoading(false);
+    setRecovery(disruption);
+  }
+
+  function handleApplyRecovery(option: RecoveryOption) {
+    if (deletingRef.current) return;
+    const undo = snapshot();
+    const next = applyRecoveryPatch(inputs, option.patch);
+    planRequest.current++;
+    setPlanningInputs(next);
+    setPlan(option.plan);
+    setPlanKey(planInputsKey(next));
+    setChange(plan ? diffPlans(plan, option.plan, option.title) : null);
+    setRecovery(null);
+    setToast({ text: `${option.title}. ${option.constraints.join(" ")}`, tone: "info", action: { label: "Undo", onClick: undo } });
   }
 
   function applyAndReplan(
@@ -562,6 +614,7 @@ export default function StudyFlowApp() {
             setPendingTasks(current => current.filter(t => t.id !== id));
             setToast({ text: "Pending assignment removed.", tone: "info", action: { label: "Undo", onClick: () => setPendingTasks(saved) } });
           }} />
+        <button className="quiet-action recovery-open" disabled={!loaded || deleting || !timezone || (!tasks.length && !pendingTasks.length)} onClick={() => openRecovery({ kind: "replan" })}>Review recovery options</button>
         <TodayOverview
           now={now}
           tasks={tasks}
@@ -596,6 +649,7 @@ export default function StudyFlowApp() {
             onGenerate={handleGenerate}
             onDismissChange={() => setChange(null)}
             onDone={handleSessionDone}
+            onMissed={session => openRecovery({ kind: "missed", session: { task_id: session.task_id, starts_at: session.starts_at, ends_at: session.ends_at } })}
             onMoreTime={handleMoreTime}
             onToggleLock={handleToggleLock}
             onSkipToday={handleSkipToday}
@@ -628,6 +682,10 @@ export default function StudyFlowApp() {
         </section>
 
         <PreferencesPanel
+          manualBusy={busyTime.filter(block => block.source === "manual")}
+          onRemoveManualBusy={block => setBusyTime(current => current.filter(item => item !== block))}
+          dailyCapOverrides={dailyCapOverrides}
+          onRemoveDailyCap={day => setDailyCapOverrides(current => Object.fromEntries(Object.entries(current).filter(([key]) => key !== day)))}
           availability={availability}
           onAvailabilityChange={(day, changes) => setAvailability((current) => current.map((item) => (item.day_of_week === day ? { ...item, ...changes } : item)))}
           preferences={preferences}
@@ -638,6 +696,7 @@ export default function StudyFlowApp() {
         />
       </section>
 
+      {recovery && <RecoveryPanel inputs={inputs} plan={plan} initial={recovery} calendarWarning={calendarWarning} onClose={() => setRecovery(null)} onApply={handleApplyRecovery} />}
       {onboarding && hydrated && (
         <Onboarding
           canvas={canvas}
