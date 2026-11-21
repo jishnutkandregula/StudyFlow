@@ -66,7 +66,15 @@ class CalendarMeta(BaseModel):
 class Workspace(BaseModel):
     version: Literal[1] = 1
     timezone: Optional[str] = Field(default=None, max_length=100)  # noqa: UP045
+    daily_cap_overrides: dict[date, int] = Field(default_factory=dict, max_length=120)
     pending_tasks: list[PendingTask] = Field(default_factory=list, max_length=500)
+
+    @field_validator("daily_cap_overrides")
+    @classmethod
+    def valid_daily_caps(cls, value):
+        if any(minutes < 60 or minutes > 720 for minutes in value.values()):
+            raise ValueError("Daily caps must be between 60 and 720 minutes")
+        return value
 
     @field_validator("timezone")
     @classmethod
@@ -170,7 +178,7 @@ def save_workspace(
     payload = workspace.model_dump(mode="json")
     # Already-open older clients must not erase fields they cannot represent.
     previous = record.workspace or {}
-    for field in ("timezone", "pending_tasks"):
+    for field in ("timezone", "pending_tasks", "daily_cap_overrides"):
         if field not in workspace.model_fields_set and field in previous:
             payload[field] = previous[field]
     old_tasks = {t["id"]: t for t in previous.get("tasks", [])}

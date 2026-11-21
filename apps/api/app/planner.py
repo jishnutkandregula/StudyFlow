@@ -104,7 +104,7 @@ class BusyTimeBlock(BaseModel):
     end_time: time
     label: str = Field(default="Calendar event", min_length=1, max_length=160)
     # Where it came from, so re-syncing one source replaces only its own blocks.
-    source: Literal["google", "canvas"] = "google"
+    source: Literal["google", "canvas", "manual"] = "google"
     starts_at: Optional[datetime] = None  # noqa: UP045
     ends_at: Optional[datetime] = None  # noqa: UP045
 
@@ -161,6 +161,7 @@ class PlanningPreferences(BaseModel):
 class PlanningRequest(BaseModel):
     tasks: list[Task] = Field(default_factory=list, max_length=500)
     timezone: Optional[str] = Field(default=None, max_length=100)  # noqa: UP045
+    daily_cap_overrides: dict[date, int] = Field(default_factory=dict, max_length=120)
     pending_task_ids: list[str] = Field(default_factory=list, max_length=500)
     # Explicit availability remains supported for a simple/manual request.
     availability: list[AvailabilityBlock] = Field(default_factory=list, max_length=1000)
@@ -179,6 +180,8 @@ class PlanningRequest(BaseModel):
 
     @model_validator(mode="after")
     def has_availability_source(self) -> PlanningRequest:
+        if any(value < 60 or value > 720 for value in self.daily_cap_overrides.values()):
+            raise ValueError("Daily cap overrides must be between 60 and 720 minutes")
         if self.timezone:
             zone(self.timezone)
         if len({task.id for task in self.tasks}) != len(self.tasks):
@@ -507,12 +510,21 @@ def _validate_fixed_sessions(
             )
         by_task[task.id] = by_task.get(task.id, 0) + minutes
         by_day[day] = by_day.get(day, 0) + minutes
-        if by_task[task.id] > task.estimated_minutes or by_day[day] > daily_cap:
+        if by_task[task.id] > task.estimated_minutes or by_day[
+            day
+        ] > request.daily_cap_overrides.get(day, daily_cap):
             raise PlanningConflict(
                 "Locked sessions exceed an assignment's remaining work or your daily cap. "
                 "Unlock a session and replan, or Undo your last change."
             )
         previous = lock
+
+
+def input_revision(request: PlanningRequest) -> str:
+    canonical = request.model_dump(mode="json", exclude={"planning_start"})
+    for busy in canonical["busy_time"]:
+        busy.pop("label", None)
+    return hashlib.sha256(json.dumps(canonical, sort_keys=True).encode()).hexdigest()
 
 
 def generate_plan(request: PlanningRequest, today: date | None = None) -> PlanningResponse:
@@ -605,7 +617,9 @@ def generate_plan(request: PlanningRequest, today: date | None = None) -> Planni
 
         for fragment_start, fragment_end in usable_fragments:
             cursor = max(fragment_start, next_start) if next_start else fragment_start
-            while cursor < fragment_end and daily_scheduled.get(block.date, 0) < daily_cap:
+            while cursor < fragment_end and daily_scheduled.get(
+                block.date, 0
+            ) < request.daily_cap_overrides.get(block.date, daily_cap):
                 # A task is eligible only if a minimum-length session still ends by its deadline.
                 eligible = [
                     task
@@ -618,7 +632,9 @@ def generate_plan(request: PlanningRequest, today: date | None = None) -> Planni
 
                 task = min(eligible, key=lambda t: _task_sort_key(t, request))
                 minutes_left = _interval_minutes(cursor, fragment_end)
-                day_remaining = daily_cap - daily_scheduled.get(block.date, 0)
+                day_remaining = request.daily_cap_overrides.get(
+                    block.date, daily_cap
+                ) - daily_scheduled.get(block.date, 0)
                 minutes_to_deadline = _interval_minutes(cursor, _deadline(task, request))
                 target_minutes = min(
                     remaining[task.id], session_limit, day_remaining, minutes_to_deadline
@@ -682,7 +698,13 @@ def generate_plan(request: PlanningRequest, today: date | None = None) -> Planni
                     )
                 )
             free = sum(_interval_minutes(start, end) for start, end in fragments)
-            total += max(0, min(daily_cap - locked_by_day.get(day, 0), free))
+            total += max(
+                0,
+                min(
+                    request.daily_cap_overrides.get(day, daily_cap) - locked_by_day.get(day, 0),
+                    free,
+                ),
+            )
         return total
 
     # Capacity represents time usable by the planner, not simply raw calendar windows.
@@ -763,16 +785,13 @@ def generate_plan(request: PlanningRequest, today: date | None = None) -> Planni
                 {
                     "date": day.isoformat(),
                     "free": free,
-                    "cap": daily_cap,
+                    "cap": request.daily_cap_overrides.get(day, daily_cap),
                     "excluded_minutes": sum(_interval_minutes(a, b) for a, b in windows)
                     - sum(_interval_minutes(a, b) for a, b in free),
                 }
             )
         _validate_output(request, sessions, days, daily_cap, break_minutes)
-        canonical = original.model_dump(mode="json", exclude={"planning_start"})
-        for busy in canonical["busy_time"]:
-            busy.pop("label", None)
-        revision = hashlib.sha256(json.dumps(canonical, sort_keys=True).encode()).hexdigest()
+        revision = input_revision(original)
         flow_health = assess(
             days=days,
             tasks=[
@@ -852,7 +871,7 @@ def _validate_output(request, sessions, days, daily_cap, gap):
             or session.ends_at > _deadline(tasks[session.task_id], request)
             or not any(a <= session.starts_at and session.ends_at <= b for a, b in free)
             or by_task[session.task_id] > tasks[session.task_id].estimated_minutes
-            or by_day[day] > daily_cap
+            or by_day[day] > request.daily_cap_overrides.get(date.fromisoformat(day), daily_cap)
             or (previous and session.starts_at < previous.ends_at + timedelta(minutes=gap))
         ):
             raise PlanningConflict(
