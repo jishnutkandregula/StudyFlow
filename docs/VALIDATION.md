@@ -78,9 +78,13 @@ not establish real browser Apply/Undo behavior.
 ## Visual and roadmap gates
 
 The approved SF concept remains the direction. No generated logo/video assets or cinematic
-redesign were built. The walkthrough videos have not been successfully reviewed with audio;
-reference-site timing and cursor observations are not claimed. Higgsfield generation remains
-unavailable in the connected workflow. No credits were spent.
+redesign were built. On 2026-11-21 both recordings were reviewed through extracted frames,
+including a focused Patike opening pass. Both reference sites were reached in a newly
+available real browser; Patike scroll and Skip behavior were inspected. This does not
+establish browser validation of StudyFlow, nor exact reference easing/timing. Audio remains
+untranscribed. See `VISUAL_MOTION.md` for timestamped observations, limitations and the
+asset specification. Higgsfield has no selected workspace and its workspace-list request
+fails without a response; no generation jobs were submitted and no credits were spent.
 
 Flow Health and the recovery simulator were approved and are implemented on this branch.
 Recovery previews compare current/disrupted/proposed Flow Health, revalidate before Apply and

@@ -1,0 +1,163 @@
+# StudyFlow visual direction and motion specification
+
+Status: approved overall direction and concept A with **SF**, not S. Reference review
+updated 2026-11-21. This is an implementation brief, not evidence that assets or the
+cinematic redesign have been built. Generated assets still require owner review.
+
+## Evidence and limits
+
+The two supplied recordings were downloaded and sampled locally. Every selected frame
+was inspected, with an additional eight-frame pass through the Patike opening at
+approximately 0.5-second intervals. Source timestamps below refer to the recordings,
+including browser navigation and pauses, not animation durations.
+
+The temporary local filenames were initially reversed: `primary-walkthrough.mov` is
+Patike (original recording 1.56.13 AM, 40.3 seconds); `intro-walkthrough.mov` is Inacio
+Nakiti (original recording 1.57.44 AM, 48.0 seconds). Use original recording names when
+identifying sources. Both have audio tracks; neither has captions. Speech has NOT been
+transcribed or verified. Local transcription needs a model download; no audio has been
+uploaded to another provider.
+
+Live browser inspection reached both reference sites. Inacio's hero was inspected at a
+narrower viewport than the recording. That tab was then lost before live scroll testing.
+Patike's start-to-scroll scene, scroll response, cookie dismissal and Skip transition
+to its product view were inspected. Exact easing curves, cursor physics and frame-perfect
+timing have not been measured. The primary recording covers only the start of selected
+work, not the whole site. Do not claim unseen sections were reviewed.
+
+## Observed choreography and StudyFlow adaptation
+
+| Reference evidence | Observation | Proposed implementation |
+| --- | --- | --- |
+| Patike, 04–07s | Thin logo strokes reveal, then fill white against deep blue. | Original upright SF SVG with separate left/right groups; stroke reveal and fill with CSS/GSAP timeline. |
+| Patike, 07–08s | A central opening reveals the pale scene, widens and settles into a rounded viewport frame. | Two clipped panels translate apart; inner content scales gently to full size. Use transforms and clipping, not generated video for precise logo geometry. |
+| Patike, 08–18s | Start-to-scroll invitation holds; scrolling introduces a luminous curved path. | An optional short scroll scene traces the SF path over restrained spectral light. Primary CTA remains available. |
+| Patike, 20–23s | The path resolves into a large outline logo on a warm gradient before the product view appears. | SF resolves, scales toward nav placement, then the real product story becomes dominant. |
+| Inacio, 03–06s | Monochrome particle portrait resolves beside compact copy and a purple CTA. | Use an original SF light sculpture with particles; keep the headline and CTA as accessible HTML. No borrowed portrait. |
+| Inacio, 12–21s | Hero particles spread/expand and become oversized moving name typography while the next section arrives. | Scroll-progress-driven scale and particle dispersion into a large StudyFlow wordmark; transition into the capacity story. |
+| Inacio, 24–33s | Light editorial section; a dark circular particle region follows the cursor and reveals alternate text. | Optional decorative reveal on the landing only. All essential explanatory text stays readable without hover. |
+| Inacio, 36–39s | Numbered service sequence uses a stable stage and changing heading/graphic with progress rules. | Three pinned chapters: understand capacity, preview a disruption, choose a recovery. GSAP ScrollTrigger on desktop; stacked sections on mobile/reduced motion. |
+| Inacio, 42s | Dark process stage with active step emphasis and a large graphic. | Recovery preview with current/disrupted/proposed health and visible Apply/Undo states, using labelled sample data. |
+| Inacio, 45s | Large project typography overlays photography; pointer becomes a circular visit affordance. | Transition into the real sample-week preview; optional fine-pointer CTA accent with a normal keyboard focus state. |
+
+The technologies above are proposals, not claims about the references' implementation.
+Start with native scrolling. Add GSAP ScrollTrigger for synchronized sections; Lenis is
+optional only if native scroll cannot reproduce the approved feel without hurting input.
+The planner uses ordinary scrolling and existing action semantics.
+
+## SF intro timing contract
+
+Proposed timing, to tune against the recording after asset review:
+
+- 0–0.55s: SF outline/solid silhouette emerges.
+- 0.55–0.90s: mark fills warm white.
+- 0.90–1.80s: left/right panels part and reveal the hero.
+- 1.80–2.70s: mark resolves into its compact nav form; overlay releases completely.
+- Absolute fail-safe: release by 3 seconds even if media fails to load.
+
+The optional scroll-led line-to-logo sequence must not extend the blocking intro.
+Skip is visible and keyboard reachable from the first frame. Escape skips. Do not wait
+for video download. Once per visit is represented by session-scoped storage; returning
+from /app should not replay it. Reduced motion gets a brief opacity transition and no
+pinning, cursor trail, particle displacement, zoom or compulsory animated scene.
+
+## Visual system
+
+Dark default: near-black ink, slightly lifted charcoal surfaces, warm-white text and quiet
+neutral borders. Low-opacity cyan, indigo, violet and peach light stays at the edges and
+behind decorative imagery, inspired by the supplied Profico image. Avoid rainbow text,
+rainbow status indicators and gradients behind dense schedule text.
+
+Light mode: warm off-white canvas, white surfaces, charcoal text and the same spectral
+accents at lower saturation. Define all surfaces, focus rings and status colors as theme
+tokens. Status includes a text label and icon, never color alone.
+
+Typography: upright geometric/grotesk display type with generous scale and tight but
+readable spacing; a neutral sans for controls, estimates and explanations. Prefer one
+locally hosted variable sans family across both roles to limit font payload. Final font
+selection requires license/source verification. No italic serif accents or italic copy.
+
+## Landing sequence and honest copy
+
+1. Short SF curtain intro, opening directly into the hero.
+2. Hero: **An academic recovery engine.** Supporting copy: see what fits around your
+   commitments, understand pressure points, and review a recovery plan when the week changes.
+3. Capacity chapter: Flow Health and deadline-specific evidence; clearly state that
+   estimates and missing dates limit the assessment. No universal feasibility guarantee.
+4. Disruption chapter: labelled example of unavailable study time; compare the current
+   and disrupted plan before offering a computed option.
+5. Recovery chapter: proposed sessions, remaining unplaced work, Apply and Undo. Do not
+   show an automatically successful recovery when work cannot fit.
+6. Real sample-week preview and links to /app?sample=1 and /app. Preserve the existing
+   local demo; landing must make no API calls and create no session.
+7. Explainable estimates and read-only connections as supporting features.
+8. Privacy statement and closing CTA. No testimonials, invented usage numbers or results.
+
+New branch capabilities must not be advertised on deployed main until the matching
+API and web changes are released together. Do not imply decomposition, recommendations,
+Calendar write-back or an AI assistant already exist.
+
+## App treatment
+
+Flow Health remains the first substantive card, above today's work. Desktop: a restrained
+navigation rail, wide assessment and calendar area, and compact assignment context.
+At 375px: one column, health first, next session second, then a readable agenda; no
+horizontal page scrolling. Existing setup, import review, estimates, preferences, privacy,
+sample labelling, autosave and deletion remain available.
+
+Recovery stays an explicit review surface: desktop side panel/mobile bottom sheet, with
+current/disrupted/proposed health, reasons, changed sessions and unplaced work. Apply is
+the only commit action; Undo remains visible after application. Use short opacity/position
+transitions without delaying interaction. Keep the light/dark control visible.
+
+Future Ask StudyFlow design only: bottom-right trigger, desktop side panel/mobile sheet,
+proposal card with Apply/Cancel and resulting health. Do not add a working trigger, chat
+route, API key, provider or transcript storage in this phase.
+
+## Asset production specification
+
+| Asset | Intended output | Animation and use |
+| --- | --- | --- |
+| Approved concept A, SF refinement | Monochrome SF master; split groups; small-size variant | Flat vector geometry, identifiable at 16/24/32px. CSS/SVG intro and nav use, not a raster logo baked into video. |
+| Spectral SF sculpture | One 16:9 high-resolution still plus mobile crop and poster | Sculpted dark/chrome SF edges lit with restrained cyan/violet/peach. Negative space for HTML text. Gentle depth/scale on landing. |
+| Ambient light loop | One 6–8 second silent 16:9 clip derived from the approved still | Slow light travel and minimal camera drift; no generated typography, no UI, no flashing or rapid cuts. Pauses offscreen; static poster under reduced motion. |
+| Product and health graphics | Real HTML/SVG using labelled sample data | Deterministic health labels, dates, capacity and recovery cards. Never generated screenshots with invented numbers. |
+
+No additional stock photos, portraits or background videos are planned. Reuse one visual
+family to keep the product coherent and the download small. Produce the still first and
+review it before spending on video. Generated assets require owner approval before use.
+
+Intended provider: Higgsfield. Request ChatGPT Image 2.5 and Seedance 2.5; query the actual
+model catalog before selecting an available successor. The CLI is installed but reports
+no selected workspace; fetching available workspaces fails with no response. There is
+no callable Higgsfield MCP in this session. No generation job has been submitted, no
+credits spent, and no substitute provider chosen.
+
+Still prompt ready for generation:
+
+> Original luxury academic productivity brand sculpture: a bold upright interlocking
+> SF monogram, unmistakably both S and F, simple geometry with a clean vertical split,
+> floating above near-black charcoal. Brushed dark metal with delicate cyan, indigo,
+> violet and warm peach rim light, extremely restrained spectrum, soft atmospheric
+> falloff, fine natural grain. Sculptural architectural precision, generous negative
+> space for separately rendered website text, elegant controlled studio lighting.
+> No extra letters, words, interface, charts, icons, people or copied brand symbols.
+
+Video prompt after still approval:
+
+> Preserve the approved SF geometry and composition exactly. One slow continuous light
+> sweep across its edges with almost imperceptible camera drift; dark quiet background,
+> restrained spectral highlights. End near the starting pose for an unobtrusive loop.
+> No morphing letters, additional objects, text, rapid movement, flashing or sound.
+
+## Acceptance checks after implementation
+
+- Desktop and 375px screenshots in both themes; keyboard, visible focus and readable contrast.
+- Skip/Escape/timeout/revisit and reduced-motion intro behavior; no intro on /app.
+- No landing API requests, session creation or private workspace data in the demo.
+- Real browser onboarding, import review, recovery preview/revalidation/Apply/Undo,
+  autosave reload and deletion using isolated test data.
+- Poster-first media, lazy loading below the fold, mobile crop, paused offscreen video;
+  target one compressed loop under 2 MB and hero still under 200 KB, then measure quality.
+- All required API and web checks before commits. No merge, push or deployment without
+  explicit instruction.
