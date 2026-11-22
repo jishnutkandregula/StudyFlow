@@ -1,22 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./styles.css";
+import "./luxury.css";
 
 // Fonts are downloaded at build time and served from this origin, so there is
 // no request to Google from the student's browser and no layout shift.
 const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
-  title: "StudyFlow — Make room for what matters",
-  description: "An adaptive academic planner that works around your real life.",
+  title: "StudyFlow — Find your way through a changing week",
+  description: "An academic recovery engine. Understand your workload and capacity with Flow Health, then review a recovery plan when your week changes.",
 };
 
 export const viewport: Viewport = {
@@ -27,14 +21,14 @@ export const viewport: Viewport = {
 };
 
 // Runs before the first paint so the page never flashes the wrong theme.
-// A saved choice wins; otherwise the page follows the system setting, live.
-const themeScript = `(function(){try{var d=document.documentElement;d.classList.add("js");var m=window.matchMedia("(prefers-color-scheme: light)");function a(){var s=null;try{s=localStorage.getItem("sf-theme")}catch(e){}d.dataset.theme=s==="light"||s==="dark"?s:(m.matches?"light":"dark")}a();m.addEventListener("change",a)}catch(e){}})()`;
+// A saved choice wins; new visits use the primary dark palette.
+const themeScript = `(function(){var d=document.documentElement;d.classList.add("js");var s=null;try{s=localStorage.getItem("sf-theme")}catch(e){}d.dataset.theme=s==="light"?"light":"dark"})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Browser extensions such as Grammarly can add attributes to <body> before React
   // hydrates, and the theme script sets data-theme on <html>. Neither affects React.
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

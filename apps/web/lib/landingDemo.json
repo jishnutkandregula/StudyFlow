@@ -1,0 +1,657 @@
+{
+  "label": "Fictional sample \u00b7 Nov 23\u201325, 2026 \u00b7 Pacific time",
+  "inputs": {
+    "timezone": "America/Los_Angeles",
+    "planning_start": "2026-11-23T08:00:00-08:00",
+    "tasks": [
+      {
+        "id": "lab",
+        "title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "due_date": "2026-11-25",
+        "due_time": "23:00",
+        "estimated_minutes": 180
+      },
+      {
+        "id": "essay",
+        "title": "Reading response",
+        "course": "WRIT 2",
+        "due_date": "2026-11-25",
+        "due_time": "23:00",
+        "estimated_minutes": 120
+      },
+      {
+        "id": "problems",
+        "title": "Problem set",
+        "course": "STAT 131",
+        "due_date": "2026-11-25",
+        "due_time": "23:00",
+        "estimated_minutes": 90
+      }
+    ],
+    "availability": [
+      {
+        "date": "2026-11-23",
+        "start_time": "17:00",
+        "end_time": "23:00"
+      },
+      {
+        "date": "2026-11-24",
+        "start_time": "17:00",
+        "end_time": "23:00"
+      },
+      {
+        "date": "2026-11-25",
+        "start_time": "17:00",
+        "end_time": "23:00"
+      }
+    ],
+    "busy_time": [
+      {
+        "date": "2026-11-23",
+        "start_time": "18:00",
+        "end_time": "19:00",
+        "label": "Protected commitment",
+        "source": "google"
+      }
+    ],
+    "preferences": {
+      "focus_session_minutes": 50,
+      "short_break_minutes": 10,
+      "max_study_minutes_per_day": 150
+    }
+  },
+  "baseline": {
+    "sessions": [
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-24T01:00:00Z",
+        "ends_at": "2026-11-24T01:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-24T03:00:00Z",
+        "ends_at": "2026-11-24T03:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-24T04:00:00Z",
+        "ends_at": "2026-11-24T04:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-25T01:00:00Z",
+        "ends_at": "2026-11-25T01:30:00Z",
+        "minutes": 30,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "problems",
+        "task_title": "Problem set",
+        "course": "STAT 131",
+        "starts_at": "2026-11-25T01:40:00Z",
+        "ends_at": "2026-11-25T02:30:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Problem set is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "problems",
+        "task_title": "Problem set",
+        "course": "STAT 131",
+        "starts_at": "2026-11-25T02:40:00Z",
+        "ends_at": "2026-11-25T03:20:00Z",
+        "minutes": 40,
+        "explanation": "Scheduled because Problem set is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "essay",
+        "task_title": "Reading response",
+        "course": "WRIT 2",
+        "starts_at": "2026-11-25T03:30:00Z",
+        "ends_at": "2026-11-25T04:00:00Z",
+        "minutes": 30,
+        "explanation": "Scheduled because Reading response is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "essay",
+        "task_title": "Reading response",
+        "course": "WRIT 2",
+        "starts_at": "2026-11-26T01:00:00Z",
+        "ends_at": "2026-11-26T01:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Reading response is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "essay",
+        "task_title": "Reading response",
+        "course": "WRIT 2",
+        "starts_at": "2026-11-26T02:00:00Z",
+        "ends_at": "2026-11-26T02:40:00Z",
+        "minutes": 40,
+        "explanation": "Scheduled because Reading response is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      }
+    ],
+    "unscheduled": [],
+    "scheduled_minutes": 390,
+    "requested_minutes": 390,
+    "available_minutes": 450,
+    "risk": "low",
+    "health": "tight",
+    "health_reason": "All dated work is placed, but only 50 usable minutes remain before the limiting deadline.",
+    "explanation": "StudyFlow schedules nearest deadlines first, then uses course weight and priority to break ties. It respects your availability, protected time, meals, sleep, and daily cap.",
+    "warnings": [],
+    "flow_health": {
+      "assessment_version": 1,
+      "input_revision": "aa6c2967b76f771d34a64a49d687f96c34158231e793508bc39ccc2b08e7fcc8",
+      "as_of": "2026-11-23T16:00:00+00:00",
+      "timezone": "America/Los_Angeles",
+      "horizon_start": "2026-11-23T16:00:00+00:00",
+      "horizon_end": "2026-11-26T07:00:00+00:00",
+      "status": "tight",
+      "completeness": "complete",
+      "feasibility": "scheduled",
+      "required_minutes": 390,
+      "scheduled_minutes": 390,
+      "unscheduled_minutes": 0,
+      "calendar_capacity_minutes": 450,
+      "focus_capacity_upper_bound_minutes": 450,
+      "insertable_buffer_minutes": 50,
+      "buffer_ratio": 0.11363636363636363,
+      "daily": [
+        {
+          "date": "2026-11-23",
+          "calendar_capacity_minutes": 150,
+          "focus_capacity_upper_bound_minutes": 150,
+          "scheduled_minutes": 150,
+          "insertable_buffer_minutes": 0,
+          "daily_cap_minutes": 150,
+          "excluded_minutes": 60
+        },
+        {
+          "date": "2026-11-24",
+          "calendar_capacity_minutes": 150,
+          "focus_capacity_upper_bound_minutes": 150,
+          "scheduled_minutes": 150,
+          "insertable_buffer_minutes": 0,
+          "daily_cap_minutes": 150,
+          "excluded_minutes": 0
+        },
+        {
+          "date": "2026-11-25",
+          "calendar_capacity_minutes": 150,
+          "focus_capacity_upper_bound_minutes": 150,
+          "scheduled_minutes": 90,
+          "insertable_buffer_minutes": 50,
+          "daily_cap_minutes": 150,
+          "excluded_minutes": 0
+        }
+      ],
+      "deadlines": [
+        {
+          "deadline": "2026-11-26T07:00:00+00:00",
+          "task_ids": [
+            "lab",
+            "essay",
+            "problems"
+          ],
+          "required_minutes": 390,
+          "calendar_capacity_minutes": 450,
+          "capacity_upper_bound_minutes": 450,
+          "insertable_buffer_minutes": 50,
+          "slack_minutes": 60,
+          "buffer_ratio": 0.11363636363636363
+        }
+      ],
+      "bottleneck": {
+        "deadline": "2026-11-26T07:00:00+00:00",
+        "task_ids": [
+          "lab",
+          "essay",
+          "problems"
+        ],
+        "required_minutes": 390,
+        "calendar_capacity_minutes": 450,
+        "capacity_upper_bound_minutes": 450,
+        "insertable_buffer_minutes": 50,
+        "slack_minutes": 60,
+        "buffer_ratio": 0.11363636363636363
+      },
+      "reasons": [
+        {
+          "code": "deadline_buffer_low",
+          "deadline": "2026-11-26T07:00:00+00:00",
+          "task_ids": [
+            "lab",
+            "essay",
+            "problems"
+          ],
+          "required_minutes": 390,
+          "calendar_capacity_minutes": 450,
+          "capacity_upper_bound_minutes": 450,
+          "insertable_buffer_minutes": 50,
+          "slack_minutes": 60,
+          "buffer_ratio": 0.11363636363636363
+        }
+      ],
+      "summary": "All dated work is placed, but only 50 usable minutes remain before the limiting deadline.",
+      "limitations": []
+    }
+  },
+  "disrupted": {
+    "sessions": [
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-24T01:00:00Z",
+        "ends_at": "2026-11-24T01:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-24T03:00:00Z",
+        "ends_at": "2026-11-24T03:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-24T04:00:00Z",
+        "ends_at": "2026-11-24T04:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-26T01:00:00Z",
+        "ends_at": "2026-11-26T01:30:00Z",
+        "minutes": 30,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "problems",
+        "task_title": "Problem set",
+        "course": "STAT 131",
+        "starts_at": "2026-11-26T01:40:00Z",
+        "ends_at": "2026-11-26T02:30:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Problem set is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "problems",
+        "task_title": "Problem set",
+        "course": "STAT 131",
+        "starts_at": "2026-11-26T02:40:00Z",
+        "ends_at": "2026-11-26T03:20:00Z",
+        "minutes": 40,
+        "explanation": "Scheduled because Problem set is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "essay",
+        "task_title": "Reading response",
+        "course": "WRIT 2",
+        "starts_at": "2026-11-26T03:30:00Z",
+        "ends_at": "2026-11-26T04:00:00Z",
+        "minutes": 30,
+        "explanation": "Scheduled because Reading response is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      }
+    ],
+    "unscheduled": [
+      {
+        "task_id": "essay",
+        "task_title": "Reading response",
+        "course": "WRIT 2",
+        "remaining_minutes": 90,
+        "risk": "medium",
+        "reason": "Other deadlines are using the time before this one. It would fit on its own. Review priorities or available study time.",
+        "recoverable": true
+      }
+    ],
+    "scheduled_minutes": 300,
+    "requested_minutes": 390,
+    "available_minutes": 300,
+    "risk": "high",
+    "health": "overloaded",
+    "health_reason": "At least 90 minutes cannot fit before a deadline. More availability, a changed commitment, or an extension is needed.",
+    "explanation": "StudyFlow schedules nearest deadlines first, then uses course weight and priority to break ties. It respects your availability, protected time, meals, sleep, and daily cap.",
+    "warnings": [],
+    "flow_health": {
+      "assessment_version": 1,
+      "input_revision": "d2dbdaa07d73240d6f33d2722c7a78860bd63a2ae477c1e3214b9186311c15c6",
+      "as_of": "2026-11-23T16:00:00+00:00",
+      "timezone": "America/Los_Angeles",
+      "horizon_start": "2026-11-23T16:00:00+00:00",
+      "horizon_end": "2026-11-26T07:00:00+00:00",
+      "status": "overloaded",
+      "completeness": "complete",
+      "feasibility": "proven_infeasible",
+      "required_minutes": 390,
+      "scheduled_minutes": 300,
+      "unscheduled_minutes": 90,
+      "calendar_capacity_minutes": 300,
+      "focus_capacity_upper_bound_minutes": 300,
+      "insertable_buffer_minutes": 0,
+      "buffer_ratio": 0.0,
+      "daily": [
+        {
+          "date": "2026-11-23",
+          "calendar_capacity_minutes": 150,
+          "focus_capacity_upper_bound_minutes": 150,
+          "scheduled_minutes": 150,
+          "insertable_buffer_minutes": 0,
+          "daily_cap_minutes": 150,
+          "excluded_minutes": 60
+        },
+        {
+          "date": "2026-11-24",
+          "calendar_capacity_minutes": 0,
+          "focus_capacity_upper_bound_minutes": 0,
+          "scheduled_minutes": 0,
+          "insertable_buffer_minutes": 0,
+          "daily_cap_minutes": 150,
+          "excluded_minutes": 360
+        },
+        {
+          "date": "2026-11-25",
+          "calendar_capacity_minutes": 150,
+          "focus_capacity_upper_bound_minutes": 150,
+          "scheduled_minutes": 150,
+          "insertable_buffer_minutes": 0,
+          "daily_cap_minutes": 150,
+          "excluded_minutes": 0
+        }
+      ],
+      "deadlines": [
+        {
+          "deadline": "2026-11-26T07:00:00+00:00",
+          "task_ids": [
+            "lab",
+            "essay",
+            "problems"
+          ],
+          "required_minutes": 390,
+          "calendar_capacity_minutes": 300,
+          "capacity_upper_bound_minutes": 300,
+          "insertable_buffer_minutes": 0,
+          "slack_minutes": -90,
+          "buffer_ratio": 0.0
+        }
+      ],
+      "bottleneck": {
+        "deadline": "2026-11-26T07:00:00+00:00",
+        "task_ids": [
+          "lab",
+          "essay",
+          "problems"
+        ],
+        "required_minutes": 390,
+        "calendar_capacity_minutes": 300,
+        "capacity_upper_bound_minutes": 300,
+        "insertable_buffer_minutes": 0,
+        "slack_minutes": -90,
+        "buffer_ratio": 0.0
+      },
+      "reasons": [
+        {
+          "code": "deadline_capacity_shortfall",
+          "deadline": "2026-11-26T07:00:00+00:00",
+          "task_ids": [
+            "lab",
+            "essay",
+            "problems"
+          ],
+          "required_minutes": 390,
+          "calendar_capacity_minutes": 300,
+          "capacity_upper_bound_minutes": 300,
+          "insertable_buffer_minutes": 0,
+          "slack_minutes": -90,
+          "buffer_ratio": 0.0,
+          "shortfall_minutes": 90
+        }
+      ],
+      "summary": "At least 90 minutes cannot fit before a deadline. More availability, a changed commitment, or an extension is needed.",
+      "limitations": []
+    }
+  },
+  "recovered": {
+    "sessions": [
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-24T01:00:00Z",
+        "ends_at": "2026-11-24T01:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-24T03:00:00Z",
+        "ends_at": "2026-11-24T03:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-24T04:00:00Z",
+        "ends_at": "2026-11-24T04:50:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "lab",
+        "task_title": "Lab \u00b7 Graph traversal",
+        "course": "CSE 101",
+        "starts_at": "2026-11-26T01:00:00Z",
+        "ends_at": "2026-11-26T01:30:00Z",
+        "minutes": 30,
+        "explanation": "Scheduled because Lab \u00b7 Graph traversal is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "problems",
+        "task_title": "Problem set",
+        "course": "STAT 131",
+        "starts_at": "2026-11-26T01:40:00Z",
+        "ends_at": "2026-11-26T02:30:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Problem set is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "problems",
+        "task_title": "Problem set",
+        "course": "STAT 131",
+        "starts_at": "2026-11-26T02:40:00Z",
+        "ends_at": "2026-11-26T03:20:00Z",
+        "minutes": 40,
+        "explanation": "Scheduled because Problem set is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "essay",
+        "task_title": "Reading response",
+        "course": "WRIT 2",
+        "starts_at": "2026-11-26T03:30:00Z",
+        "ends_at": "2026-11-26T04:20:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Reading response is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "essay",
+        "task_title": "Reading response",
+        "course": "WRIT 2",
+        "starts_at": "2026-11-26T04:30:00Z",
+        "ends_at": "2026-11-26T05:20:00Z",
+        "minutes": 50,
+        "explanation": "Scheduled because Reading response is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      },
+      {
+        "task_id": "essay",
+        "task_title": "Reading response",
+        "course": "WRIT 2",
+        "starts_at": "2026-11-26T05:30:00Z",
+        "ends_at": "2026-11-26T05:50:00Z",
+        "minutes": 20,
+        "explanation": "Scheduled because Reading response is due Wed Nov 25 at 11:00 PM and has the highest deadline-and-importance priority among work that fits this protected schedule.",
+        "locked": false
+      }
+    ],
+    "unscheduled": [],
+    "scheduled_minutes": 390,
+    "requested_minutes": 390,
+    "available_minutes": 390,
+    "risk": "low",
+    "health": "tight",
+    "health_reason": "All dated work is placed, but only 0 usable minutes remain before the limiting deadline.",
+    "explanation": "StudyFlow schedules nearest deadlines first, then uses course weight and priority to break ties. It respects your availability, protected time, meals, sleep, and daily cap.",
+    "warnings": [],
+    "flow_health": {
+      "assessment_version": 1,
+      "input_revision": "4fff4af21987f8869489e97bd17e3992fa84e237f39b8e723e40e3d8d4c605e1",
+      "as_of": "2026-11-23T16:00:00+00:00",
+      "timezone": "America/Los_Angeles",
+      "horizon_start": "2026-11-23T16:00:00+00:00",
+      "horizon_end": "2026-11-26T07:00:00+00:00",
+      "status": "tight",
+      "completeness": "complete",
+      "feasibility": "scheduled",
+      "required_minutes": 390,
+      "scheduled_minutes": 390,
+      "unscheduled_minutes": 0,
+      "calendar_capacity_minutes": 390,
+      "focus_capacity_upper_bound_minutes": 390,
+      "insertable_buffer_minutes": 0,
+      "buffer_ratio": 0.0,
+      "daily": [
+        {
+          "date": "2026-11-23",
+          "calendar_capacity_minutes": 150,
+          "focus_capacity_upper_bound_minutes": 150,
+          "scheduled_minutes": 150,
+          "insertable_buffer_minutes": 0,
+          "daily_cap_minutes": 150,
+          "excluded_minutes": 60
+        },
+        {
+          "date": "2026-11-24",
+          "calendar_capacity_minutes": 0,
+          "focus_capacity_upper_bound_minutes": 0,
+          "scheduled_minutes": 0,
+          "insertable_buffer_minutes": 0,
+          "daily_cap_minutes": 150,
+          "excluded_minutes": 360
+        },
+        {
+          "date": "2026-11-25",
+          "calendar_capacity_minutes": 240,
+          "focus_capacity_upper_bound_minutes": 240,
+          "scheduled_minutes": 240,
+          "insertable_buffer_minutes": 0,
+          "daily_cap_minutes": 240,
+          "excluded_minutes": 0
+        }
+      ],
+      "deadlines": [
+        {
+          "deadline": "2026-11-26T07:00:00+00:00",
+          "task_ids": [
+            "lab",
+            "essay",
+            "problems"
+          ],
+          "required_minutes": 390,
+          "calendar_capacity_minutes": 390,
+          "capacity_upper_bound_minutes": 390,
+          "insertable_buffer_minutes": 0,
+          "slack_minutes": 0,
+          "buffer_ratio": 0.0
+        }
+      ],
+      "bottleneck": {
+        "deadline": "2026-11-26T07:00:00+00:00",
+        "task_ids": [
+          "lab",
+          "essay",
+          "problems"
+        ],
+        "required_minutes": 390,
+        "calendar_capacity_minutes": 390,
+        "capacity_upper_bound_minutes": 390,
+        "insertable_buffer_minutes": 0,
+        "slack_minutes": 0,
+        "buffer_ratio": 0.0
+      },
+      "reasons": [
+        {
+          "code": "deadline_buffer_low",
+          "deadline": "2026-11-26T07:00:00+00:00",
+          "task_ids": [
+            "lab",
+            "essay",
+            "problems"
+          ],
+          "required_minutes": 390,
+          "calendar_capacity_minutes": 390,
+          "capacity_upper_bound_minutes": 390,
+          "insertable_buffer_minutes": 0,
+          "slack_minutes": 0,
+          "buffer_ratio": 0.0
+        }
+      ],
+      "summary": "All dated work is placed, but only 0 usable minutes remain before the limiting deadline.",
+      "limitations": []
+    }
+  },
+  "constraints": [
+    "No study on 2026-11-24.",
+    "Set 2026-11-25 study cap to 240 minutes."
+  ],
+  "moved_sessions": 6
+}

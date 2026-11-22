@@ -587,16 +587,6 @@ export default function StudyFlowApp() {
           </div>
         )}
 
-        <ConnectionRibbon
-          now={now}
-          calendar={calendar}
-          calendarImporting={calendarImporting}
-          canvas={canvas}
-          canvasAssignments={canvasTasks.length}
-          onConnectCalendar={handleConnectCalendar}
-          onOpenCanvas={() => setCanvasOpen(true)}
-        />
-
         <FlowHealthCard plan={plan} stale={stale} loading={loading} timezone={timezone}
           pending={pendingTasks} tasks={tasks} calendarWarning={calendarWarning}
           onTimezone={zone => {
@@ -615,6 +605,16 @@ export default function StudyFlowApp() {
             setToast({ text: "Pending assignment removed.", tone: "info", action: { label: "Undo", onClick: () => setPendingTasks(saved) } });
           }} />
         <button className="quiet-action recovery-open" disabled={!loaded || deleting || !timezone || (!tasks.length && !pendingTasks.length)} onClick={() => openRecovery({ kind: "replan" })}>Review recovery options</button>
+        <ConnectionRibbon
+          now={now}
+          calendar={calendar}
+          calendarImporting={calendarImporting}
+          canvas={canvas}
+          canvasAssignments={canvasTasks.length}
+          onConnectCalendar={handleConnectCalendar}
+          onOpenCanvas={() => setCanvasOpen(true)}
+        />
+
         <TodayOverview
           now={now}
           tasks={tasks}

@@ -2,6 +2,7 @@ import { initials, relativeTime } from "../lib/format";
 import type { SaveStatus } from "../lib/types";
 import { Icon } from "./Icon";
 import { ThemeToggle } from "./ThemeToggle";
+import { BrandMark } from "./BrandMark";
 
 const links = [
   { href: "#today", icon: "bolt", label: "Today" },
@@ -29,7 +30,7 @@ export function Sidebar({ studentName, saveStatus, now }: Props) {
   return (
     <aside className="rail">
       <div className="logo">
-        <span><Icon name="spark" /></span>StudyFlow
+        <BrandMark />StudyFlow
         <ThemeToggle />
       </div>
       <div className="rail-label">YOUR SPACE</div>

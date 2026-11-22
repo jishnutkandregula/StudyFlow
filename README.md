@@ -89,12 +89,17 @@ Working MVP. A student can:
 5. Replan as life happens: mark a session done, add 30 minutes, lock a session in place, or take
    today off. Every change shows what moved, and every change can be undone.
 6. Come back later: the workspace autosaves, and Canvas re-syncs in one click.
-7. Get set up in about a minute: a brand-new workspace opens a short first-run setup (study
+7. A brand-new workspace opens a short first-run setup (study
    rhythm, Canvas, Google Calendar, first plan). Every step can be skipped.
 8. Use it in light or dark mode. The landing page at `/` shows the planner working on a sample
    week; the app itself lives at `/app` (`/app?sample=1` opens it with the sample week loaded).
 
-Next: finish release validation, then the approved visual work. Assignment decomposition,
+The redesign branch adds an SF curtain intro (landing only), dark-default/light themes,
+upright typography, and recovery chapters. The landing preview uses a fictional fixture
+computed by the real planner, without API requests or private workspace access. Regenerate
+it with `cd apps/api && .venv/bin/python scripts/generate_landing_demo.py`.
+
+Next: finish visual choreography, generated media and release validation. Assignment decomposition,
 workload calibration improvements, contextual recommendations, optional Calendar write-back,
 and a verified-data assistant follow in that order.
 See the [product vision](docs/PRODUCT_VISION.md) for the full gap analysis.

@@ -1,200 +1,74 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { courseColorMap } from "../../lib/courseColors";
+import demo from "../../lib/landingDemo.json";
 
-/**
- * A looping, self-playing tour of the real planner on the sample week the app
- * ships with (lib/sampleData.ts): Canvas assignments arrive with explained
- * estimates, calendar commitments block time, sessions fill the gaps, then the
- * student can't study Thursday and the plan reflows.
- *
- * Under prefers-reduced-motion it shows the finished plan and never moves.
- */
-
-type Phase = 0 | 1 | 2 | 3 | 4 | 5;
-
-const TASKS = [
-  { id: "lab6", title: "Lab 6 · Shortest paths", course: "CSE 101", minutes: 120, reason: "Lab · typical lab" },
-  { id: "ps9", title: "Problem set 9", course: "STAT 131", minutes: 90, reason: "Problem set · 8 problems" },
-  { id: "reading", title: "Reading response: Ch. 7", course: "WRIT 2", minutes: 45, reason: "Reflection · 2 pages of writing" },
-  { id: "shell", title: "Project milestone 2 · Shell", course: "CSE 130", minutes: 240, reason: "Project · −12% for your pace on CSE 130" },
-  { id: "midterm", title: "Midterm 2 review", course: "CSE 101", minutes: 180, reason: "Exam prep · 2 chapters" },
-  { id: "quiz", title: "Quiz 8", course: "STAT 131", minutes: 30, reason: "Quiz · 20-minute time limit" },
-] as const;
-
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-const START_HOUR = 9;
-const HOURS = 12;
-
-type Block = { day: number; start: number; length: number };
-
-const BUSY: (Block & { label: string; source: "Canvas" | "Google" })[] = [
-  { day: 0, start: 10, length: 1.5, label: "CSE 101 lecture", source: "Canvas" },
-  { day: 2, start: 10, length: 1.5, label: "CSE 101 lecture", source: "Canvas" },
-  { day: 1, start: 13, length: 4, label: "Work shift", source: "Google" },
-  { day: 3, start: 9.5, length: 1.5, label: "STAT 131 section", source: "Canvas" },
-  { day: 4, start: 17, length: 3, label: "Soccer", source: "Google" },
-];
-
-// `moved` is where a Thursday session lands once Thursday is blocked off.
-const SESSIONS: { task: (typeof TASKS)[number]["id"]; at: Block; moved?: Block }[] = [
-  { task: "lab6", at: { day: 0, start: 12, length: 0.85 } },
-  { task: "lab6", at: { day: 0, start: 13, length: 0.85 } },
-  { task: "reading", at: { day: 0, start: 15, length: 0.75 } },
-  { task: "ps9", at: { day: 1, start: 9.5, length: 0.85 } },
-  { task: "ps9", at: { day: 1, start: 18, length: 0.6 } },
-  { task: "shell", at: { day: 2, start: 12.5, length: 0.85 } },
-  { task: "shell", at: { day: 2, start: 13.5, length: 0.85 } },
-  { task: "shell", at: { day: 3, start: 12, length: 0.85 }, moved: { day: 2, start: 18.5, length: 0.85 } },
-  { task: "midterm", at: { day: 3, start: 13, length: 0.85 }, moved: { day: 1, start: 19, length: 0.85 } },
-  { task: "midterm", at: { day: 3, start: 15, length: 0.85 }, moved: { day: 4, start: 13.5, length: 0.85 } },
-  { task: "midterm", at: { day: 4, start: 11, length: 0.85 } },
-  { task: "shell", at: { day: 4, start: 12.2, length: 0.85 } },
-  { task: "quiz", at: { day: 4, start: 15, length: 0.5 } },
-];
-
-// When each phase begins, in ms from the start of a loop.
-const TIMELINE: [Phase, number][] = [
-  [1, 300],
-  [2, 2600],
-  [3, 3700],
-  [4, 7200],
-  [5, 11200],
-  [0, 15200],
-];
-const LOOP_MS = 16400;
-
-const color = courseColorMap(TASKS.map((task) => task.course));
-const hours = (minutes: number) => (minutes >= 60 ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ""}` : `${minutes}m`);
-
-function place(block: Block): React.CSSProperties {
-  return {
-    left: `calc(${(block.day / DAYS.length) * 100}% + 3px)`,
-    top: `${((block.start - START_HOUR) / HOURS) * 100}%`,
-    height: `${(block.length / HOURS) * 100}%`,
-    width: `calc(${100 / DAYS.length}% - 6px)`,
-  };
+const titles = ["The original plan", "Tuesday is no longer available", "One option, with a tradeoff", "Example change applied"];
+const healthLabels: Record<string, string> = { on_track: "On track", tight: "Tight", at_risk: "At risk", overloaded: "Overloaded" };
+const days = ["2026-11-23", "2026-11-24", "2026-11-25"];
+const dateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: demo.inputs.timezone, year: "numeric", month: "2-digit", day: "2-digit" });
+const timeFormat = new Intl.DateTimeFormat("en-US", { timeZone: demo.inputs.timezone, hour: "numeric", minute: "2-digit" });
+function dayOf(value: string) {
+  const parts = dateFormat.formatToParts(new Date(value));
+  return ["year", "month", "day"].map(key => parts.find(part => part.type === key)?.value).join("-");
+}
+function offset(value: string) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: demo.inputs.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(value));
+  return (Number(parts.find(p => p.type === "hour")?.value) - 17) * 60 + Number(parts.find(p => p.type === "minute")?.value);
 }
 
+/** Public fixture generated by the API planner ahead of time. No requests. */
 export function HeroDemo() {
-  const [phase, setPhase] = useState<Phase>(0);
-  const [loop, setLoop] = useState(0);
   const root = useRef<HTMLDivElement>(null);
-
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setPhase(4);
-      return;
-    }
-    let timers: number[] = [];
-    let visible = false;
-    const run = () => {
-      timers.forEach(clearTimeout);
-      setPhase(0);
-      timers = TIMELINE.map(([next, at]) => window.setTimeout(() => setPhase(next), at));
-      timers.push(window.setTimeout(() => setLoop((n) => n + 1), LOOP_MS));
-    };
-    // Only play while on screen, so it never burns CPU in a background tab.
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !visible) {
-        visible = true;
-        run();
-      } else if (!entry.isIntersecting && visible) {
-        visible = false;
-        timers.forEach(clearTimeout);
-        setPhase(4);
-      }
-    });
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    setPlaying(!motion.matches);
+    const change = () => { if (motion.matches) setPlaying(false); };
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: .25 });
     if (root.current) observer.observe(root.current);
-    return () => {
-      observer.disconnect();
-      timers.forEach(clearTimeout);
-    };
-  }, [loop]);
-
-  const scheduled = phase >= 3;
-  const replanned = phase >= 5;
-
-  return (
-    <div className="demo" ref={root} data-phase={phase} aria-label="An animated example of StudyFlow planning a sample week" role="img">
-      <div className="demo-chrome" aria-hidden="true">
-        <span /><span /><span />
-        <div className="demo-url">studyflow · sample week</div>
-      </div>
-      <div className="demo-body" aria-hidden="true">
-        <aside className="demo-work">
-          <div className="demo-label">
-            <span>Workload</span>
-            <span className={`demo-sync${phase >= 1 ? " done" : ""}`}>{phase >= 1 ? "Canvas · synced" : "Syncing Canvas…"}</span>
-          </div>
-          <ul>
-            {TASKS.map((task, index) => (
-              <li key={task.id} className={phase >= 1 ? "in" : ""} style={{ transitionDelay: phase >= 1 ? `${index * 230}ms` : "0ms" }}>
-                <i style={{ background: color(task.course) }} />
-                <div>
-                  <strong>{task.title}</strong>
-                  <small>{task.course}</small>
-                  <em>✦ {task.reason}</em>
-                </div>
-                <b>{hours(task.minutes)}</b>
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <div className="demo-week">
-          <div className="demo-label">
-            <span>This week</span>
-            <span className={`demo-health${phase >= 4 ? " on" : ""}`}>
-              {replanned ? "Replanned · still on track" : phase >= 4 ? "On track · 100% placed" : scheduled ? "Planning…" : "Waiting for a plan"}
-            </span>
-          </div>
-          <div className="demo-days">
-            {DAYS.map((day, index) => (
-              <span key={day} className={replanned && index === 3 ? "off" : ""}>{day}</span>
-            ))}
-          </div>
-          <div className="demo-grid">
-            {Array.from({ length: HOURS - 1 }, (_, i) => (
-              <hr key={i} style={{ top: `${((i + 1) / HOURS) * 100}%` }} />
-            ))}
-            <div className={`demo-dayoff${replanned ? " on" : ""}`} style={place({ day: 3, start: START_HOUR, length: HOURS })}>
-              <span>Can’t study Thursday</span>
-            </div>
-            {BUSY.map((block, index) => (
-              <div
-                key={`busy-${index}`}
-                className={`demo-busy${phase >= 2 ? " in" : ""}`}
-                style={{ ...place(block), transitionDelay: phase >= 2 ? `${index * 120}ms` : "0ms" }}
-              >
-                <strong>{block.label}</strong>
-                <small>{block.source}</small>
-              </div>
-            ))}
-            {SESSIONS.map((session, index) => {
-              const task = TASKS.find((item) => item.id === session.task)!;
-              const where = replanned && session.moved ? session.moved : session.at;
-              return (
-                <div
-                  key={`s-${index}`}
-                  className={`demo-session${scheduled ? " in" : ""}${replanned && session.moved ? " moved" : ""}`}
-                  style={{
-                    ...place(where),
-                    ["--c" as string]: color(task.course),
-                    transitionDelay: scheduled && !replanned ? `${300 + index * 150}ms` : replanned && session.moved ? `${index * 60}ms` : "0ms",
-                  }}
-                >
-                  <strong>{task.title.split(" · ")[0].replace("Reading response: Ch. 7", "Reading resp.")}</strong>
-                </div>
-              );
-            })}
-          </div>
+    motion.addEventListener("change", change);
+    return () => { observer.disconnect(); motion.removeEventListener("change", change); };
+  }, []);
+  useEffect(() => {
+    if (!playing || !visible) return;
+    const timer = setInterval(() => { if (!document.hidden) setStep(current => (current + 1) % 3); }, 6500);
+    return () => clearInterval(timer);
+  }, [playing, visible]);
+  function choose(next: number) { setPlaying(false); setStep(next); setAnnouncement(titles[next]); }
+  const plan = step === 0 ? demo.baseline : step === 1 ? demo.disrupted : demo.recovered;
+  return <div className="sf-demo" ref={root}>
+    <div className="sf-demo-toolbar"><span>{demo.label}</span><button onClick={() => { setPlaying(value => !value); if (step === 3) setStep(0); }} aria-pressed={playing}>{playing ? "Pause preview" : "Play preview"}</button></div>
+    <div className="sf-demo-body">
+      <div className="sf-demo-assessment">
+        <span className="sf-overline">FLOW HEALTH {step === 2 ? "· PROPOSED" : ""}</span>
+        <h3>{titles[step]}</h3>
+        <span className={`health-badge ${plan.health}`}>{healthLabels[plan.health]}</span>
+        <p>{plan.health_reason}</p>
+        <dl><div><dt>Workload</dt><dd>{plan.requested_minutes}<small> min</small></dd></div><div><dt>Not placed</dt><dd>{plan.flow_health.unscheduled_minutes}<small> min</small></dd></div><div><dt>Usable reserve</dt><dd>{plan.flow_health.insertable_buffer_minutes}<small> min</small></dd></div></dl>
+        {step >= 2 && <div className="sf-demo-tradeoff"><strong>Overloaded → Tight</strong><p>Tuesday stays free. Wednesday’s study limit increases from 2½ to 4 hours. All work fits, but there is no usable buffer.</p><small>This option requires the student to allow the higher limit.</small></div>}
+        <div className="sf-demo-actions">
+          {step === 0 && <button className="sf-button" onClick={() => choose(1)}>Preview Tuesday off ↗</button>}
+          {step === 1 && <><button className="sf-button" onClick={() => choose(2)}>Review an option ↗</button><button className="sf-text-button" onClick={() => choose(0)}>Reset example</button></>}
+          {step === 2 && <><button className="sf-button" onClick={() => choose(3)}>Apply to example</button><button className="sf-text-button" onClick={() => choose(1)}>Cancel</button></>}
+          {step === 3 && <button className="sf-button" onClick={() => choose(1)}>Undo example change</button>}
         </div>
+        <small className="sf-demo-note">Computed by StudyFlow’s planner. This local preview does not change your workspace.</small>
       </div>
-      <div className={`demo-toast${replanned ? " on" : ""}`} aria-hidden="true">
-        <span>↻</span> Thursday’s 3 sessions moved. Every deadline still fits.
+      <div className="sf-demo-calendar" aria-label={`${step === 2 ? "Proposed" : "Example"} schedule, Pacific time`}>
+        {days.map((day, index) => <div className="sf-demo-day" key={day}><div className="sf-demo-day-title"><strong>{["Mon", "Tue", "Wed"][index]}</strong><span>{23 + index} NOV</span></div><div className="sf-demo-day-grid">
+          {[17, 18, 19, 20, 21, 22].map(hour => <span className="sf-demo-hour" key={hour} style={{ top: `${(hour - 17) / 6 * 100}%` }} aria-hidden="true">{hour - 12}</span>)}
+          {index === 0 && <div className="sf-demo-busy" style={{ top: `${100 / 6}%`, height: `${100 / 6}%` }}>Busy<br /><small>6–7 PM</small></div>}
+          {index === 1 && step > 0 && <div className="sf-demo-off">Tuesday off<span>No study scheduled</span></div>}
+          {plan.sessions.filter(session => dayOf(session.starts_at) === day).map(session => <div key={`${session.task_id}-${session.starts_at}`} className={`sf-demo-session course-${session.task_id}`} style={{ top: `${offset(session.starts_at) / 360 * 100}%`, height: `${session.minutes / 360 * 100}%` }} title={`${session.task_title}, ${timeFormat.format(new Date(session.starts_at))}, ${session.minutes} minutes`}><strong>{session.course}</strong><span>{session.minutes} min</span></div>)}
+        </div></div>)}
+        <p className="sf-demo-calendar-caption">5–11 PM · Breaks and protected time respected · All three deadlines: Wed, 11 PM</p>
       </div>
     </div>
-  );
+    <details className="sf-demo-reasons"><summary>See assignments, session times and reasons</summary><ul>{demo.inputs.tasks.map(task => <li key={task.id}><strong>{task.course} · {task.title}</strong> — {task.estimated_minutes} minutes</li>)}</ul><ol>{plan.sessions.map(session => <li key={`${session.task_id}-${session.starts_at}`}><strong>{session.task_title}</strong> · {dayOf(session.starts_at)} · {timeFormat.format(new Date(session.starts_at))}–{timeFormat.format(new Date(session.ends_at))}<p>{session.explanation}</p></li>)}</ol>{plan.unscheduled.map(item => <p key={item.task_id}>{item.task_title}: {item.remaining_minutes} minutes unplaced. {item.reason}</p>)}</details>
+    <p className="sr-only" role="status">{announcement}</p>
+  </div>;
 }

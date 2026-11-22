@@ -1,189 +1,31 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { Icon } from "../components/Icon";
-import { HeroDemo } from "../components/landing/HeroDemo";
-import { RevealOnScroll } from "../components/landing/RevealOnScroll";
+import { BrandMark } from "../components/BrandMark";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { HeroDemo } from "../components/landing/HeroDemo";
+import { HeroMotion } from "../components/landing/HeroMotion";
+import { LandingIntro } from "../components/landing/LandingIntro";
+import { FlowStory } from "../components/landing/FlowStory";
 
-export const metadata: Metadata = {
-  title: "StudyFlow — Your coursework, planned around your actual life",
-  description:
-    "StudyFlow pulls your assignments from Canvas, estimates how long each one really takes, and fits focus sessions around your classes, shifts and plans. Free, no account needed.",
-};
-
-const features = [
-  {
-    icon: "canvas",
-    title: "Canvas in one paste",
-    body: "Copy your Canvas calendar link, paste it once. Assignments, due dates and class times come in. No tokens, no settings pages.",
-    visual: "paste",
-  },
-  {
-    icon: "spark",
-    title: "Estimates that show their work",
-    body: "StudyFlow reads what each assignment asks for (word counts, problems, pages, time limits) and tells you why it picked the number. It learns your pace as you finish work.",
-    visual: "estimate",
-  },
-  {
-    icon: "calendar",
-    title: "Plans around your real calendar",
-    body: "Lectures, shifts and practice from Google Calendar and Canvas are protected. Study sessions go into the gaps, before each deadline.",
-    visual: "calendar",
-  },
-  {
-    icon: "refresh",
-    title: "Replans when life happens",
-    body: "Sick day? Tap “Can’t study today”. StudyFlow moves the work, tells you exactly what changed, and lets you undo it.",
-    visual: "replan",
-  },
-] as const;
-
-const steps = [
-  { title: "Connect", body: "Paste your Canvas calendar link and, if you like, connect Google Calendar (read-only)." },
-  { title: "Review", body: "See every assignment with its estimate and the reason behind it. Change anything before it’s imported." },
-  { title: "Study", body: "Get a plan of focused sessions. Mark them done, and StudyFlow keeps the rest of the week honest." },
-];
-
-function FeatureVisual({ kind }: { kind: (typeof features)[number]["visual"] }) {
-  switch (kind) {
-    case "paste":
-      return (
-        <div className="fv fv-paste" aria-hidden="true">
-          <div className="fv-input"><span>https://canvas.ucsc.edu/feeds/calendars/user_…ics</span><b>Connected ✓</b></div>
-          <div className="fv-chips"><span>CSE 101</span><span>STAT 131</span><span>WRIT 2</span></div>
-        </div>
-      );
-    case "estimate":
-      return (
-        <div className="fv fv-estimate" aria-hidden="true">
-          <div><strong>Essay 2</strong><em>✦ Writing assignment · ~1,500 words</em><b>5h</b></div>
-          <div><strong>Lab 7</strong><em>✦ Lab · −24% for your pace on CSE 101 labs</em><b>1h 45m</b></div>
-        </div>
-      );
-    case "calendar":
-      return (
-        <div className="fv fv-calendar" aria-hidden="true">
-          <span className="busy" style={{ left: "4%", width: "22%" }}>Lecture</span>
-          <span className="study" style={{ left: "29%", width: "16%" }} />
-          <span className="study" style={{ left: "47%", width: "14%" }} />
-          <span className="busy" style={{ left: "64%", width: "32%" }}>Work shift</span>
-        </div>
-      );
-    case "replan":
-      return (
-        <div className="fv fv-replan" aria-hidden="true">
-          <div className="fv-day off">Thu</div>
-          <div className="fv-day"><span /><span className="arrive" /></div>
-          <div className="fv-day"><span /><span className="arrive late" /></div>
-        </div>
-      );
-  }
-}
-
-export default function Landing() {
-  return (
-    <main className="landing">
-      <div className="ambient ambient-one" />
-      <div className="ambient ambient-two" />
-      <div className="grain" />
-      <RevealOnScroll />
-
-      <header className="lp-nav">
-        <Link href="/" className="logo" aria-label="StudyFlow home">
-          <span><Icon name="spark" /></span>StudyFlow
-        </Link>
-        <nav aria-label="Page">
-          <a href="#features">Features</a>
-          <a href="#how">How it works</a>
-          <Link href="/privacy">Privacy</Link>
-        </nav>
-        <div className="lp-nav-actions">
-          <ThemeToggle />
-          <Link href="/app" className="glow-button lp-small">Open app</Link>
-        </div>
-      </header>
-
-      <section className="lp-hero">
-        <p className="lp-eyebrow"><span className="live-dot" /> Works with Canvas and Google Calendar</p>
-        <h1>
-          <span className="headline-line"><span>Your coursework,</span></span>{" "}
-          <span className="headline-line"><span>planned around</span></span>{" "}
-          <span className="headline-line"><span><em>your actual life.</em></span></span>
-        </h1>
-        <p className="lp-lede">
-          StudyFlow pulls in your assignments, works out how long each one will really take, and fits focused
-          study sessions around your classes, shifts and plans. When the week changes, it replans in one click.
-        </p>
-        <div className="lp-ctas">
-          <Link href="/app" className="glow-button lp-big">Plan my week <Icon name="arrow" /></Link>
-          <Link href="/app?sample=1" className="ghost-button lp-big">Try a sample week</Link>
-        </div>
-        <p className="lp-fineprint">Free · No account · Read-only access · Delete everything in one click</p>
-      </section>
-
-      <section className="lp-demo-wrap" aria-label="Product preview">
-        <HeroDemo />
-      </section>
-
-      <section className="lp-facts reveal" aria-label="At a glance">
-        <div><strong>1 paste</strong><span>to connect Canvas</span></div>
-        <div><strong>11 kinds</strong><span>of assignments recognized</span></div>
-        <div><strong>Every</strong><span>estimate explains itself</span></div>
-        <div><strong>0</strong><span>passwords stored</span></div>
-      </section>
-
-      <section id="features" className="lp-section">
-        <p className="kicker reveal">FEATURES</p>
-        <h2 className="reveal">A planner that does the planning.</h2>
-        <div className="lp-bento">
-          {features.map((feature) => (
-            <article key={feature.title} className="lp-card reveal">
-              <FeatureVisual kind={feature.visual} />
-              <div className="lp-card-icon"><Icon name={feature.icon} /></div>
-              <h3>{feature.title}</h3>
-              <p>{feature.body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="how" className="lp-section">
-        <p className="kicker reveal">HOW IT WORKS</p>
-        <h2 className="reveal">Three minutes to a calmer week.</h2>
-        <ol className="lp-steps">
-          {steps.map((step, index) => (
-            <li key={step.title} className="reveal">
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <h3>{step.title}</h3>
-              <p>{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="lp-privacy reveal">
-        <div>
-          <p className="kicker">PRIVACY</p>
-          <h2>Your data, plainly.</h2>
-        </div>
-        <ul>
-          <li><Icon name="check" />Read-only access to Canvas and Google Calendar. StudyFlow never changes either.</li>
-          <li><Icon name="check" />Calendar event titles never leave your browser. Only busy times are used.</li>
-          <li><Icon name="check" />Your Canvas link is encrypted at rest. Delete everything in one click.</li>
-        </ul>
-        <Link href="/privacy" className="text-button">Read the privacy details <Icon name="arrow" /></Link>
-      </section>
-
-      <section className="lp-final reveal">
-        <h2>Make room for <em>what matters.</em></h2>
-        <Link href="/app" className="glow-button lp-big">Plan my week <Icon name="arrow" /></Link>
-      </section>
-
-      <footer className="lp-footer">
-        <span>StudyFlow</span>
-        <Link href="/privacy">Privacy</Link>
-        <a href="https://github.com/jishnutkandregula/StudyFlow" target="_blank" rel="noopener noreferrer">Source</a>
-      </footer>
-    </main>
-  );
+export default function Home() {
+  return <main className="sf-landing" id="top">
+    <LandingIntro />
+    <a href="#main-content" className="sf-skip-link">Skip to content</a>
+    <header className="sf-nav"><Link href="/" className="sf-wordmark" aria-label="StudyFlow home"><BrandMark /><span>StudyFlow</span></Link><nav aria-label="Main navigation"><a href="#how-it-works">The approach</a><a href="#sample">See it work</a></nav><div className="sf-nav-actions"><ThemeToggle /><Link href="/app" className="sf-button sf-button-small">Open planner <span aria-hidden="true">↗</span></Link></div></header>
+    <section className="sf-hero" id="main-content">
+      <div className="sf-hero-copy"><p className="sf-overline">AN ACADEMIC RECOVERY ENGINE</p><h1>Your week<br />can change.<br /><span>Find your way.</span></h1><p className="sf-hero-description">See what fits around your life. Understand where the pressure is. Make a plan for what comes next.</p><div className="sf-hero-actions"><Link className="sf-button" href="/app">Find my flow <span aria-hidden="true">↗</span></Link><a className="sf-text-button" href="#sample">Explore a real example ↓</a></div></div>
+      <HeroMotion />
+      <div className="sf-hero-foot"><span>YOUR WORKLOAD. YOUR CAPACITY. YOUR CALL.</span><a href="#how-it-works">Scroll to explore ↓</a></div>
+    </section>
+    <section className="sf-manifesto"><span className="sf-overline">A LITTLE HONESTY GOES A LONG WAY</span><p>A full calendar isn’t<br />always a <span>realistic plan.</span></p><div>Flow Health looks at deadlines, available time and your study limits together. When the work cannot fit, you deserve to know.</div></section>
+    <FlowStory />
+    <section className="sf-sample-section" id="sample"><div className="sf-section-label"><span>02 / SEE THE TRADEOFF</span><Link href="/app?sample=1">Open the sample workspace ↗</Link></div><div className="sf-section-heading"><h2>A lost evening.<br />An informed next move.</h2><p>Follow one fictional week through a disruption and a computed recovery option. Making room may mean changing a limit. It doesn’t mean the pressure disappears.</p></div><HeroDemo /></section>
+    <section className="sf-foundations"><div className="sf-section-label"><span>03 / GROUNDED IN YOUR REAL WEEK</span></div><h2>Less guesswork.<br />More understanding.</h2><div className="sf-feature-grid">
+      <article><span className="sf-feature-number">01</span><h3>Your work, reviewed.</h3><p>Connect your Canvas calendar feed or personal token. Choose courses and review every assignment before importing.</p><span className="sf-feature-detail">You decide what enters your plan.</span></article>
+      <article><span className="sf-feature-number">02</span><h3>Estimates with reasons.</h3><p>Assignment type, stated word counts, pages and problems inform the time estimate. Logged work helps calibrate your pace.</p><span className="sf-feature-detail">Every number has an explanation.</span></article>
+      <article><span className="sf-feature-number">03</span><h3>A life outside studying.</h3><p>Google Calendar commitments and Canvas class meetings protect busy time. Set your rhythm, breaks and daily study limits.</p><span className="sf-feature-detail">Your commitments belong in the picture.</span></article>
+    </div></section>
+    <section className="sf-privacy"><div><span className="sf-overline">PRIVATE BY DESIGN</span><h2>Your week.<br />Your boundaries.</h2><Link href="/privacy" className="sf-text-button">Read the privacy details ↗</Link></div><ul><li><span>01</span><p>Canvas and Google Calendar access stays read-only.</p></li><li><span>02</span><p>Calendar event titles stay in your browser. The planner receives busy times.</p></li><li><span>03</span><p>Canvas credentials are encrypted at rest. Delete your saved data in one click.</p></li></ul></section>
+    <section className="sf-closing"><BrandMark /><span className="sf-overline">START WITH WHAT’S POSSIBLE</span><h2>Make room<br />for your next move.</h2><div className="sf-hero-actions"><Link className="sf-button" href="/app">Open StudyFlow ↗</Link><Link className="sf-text-button" href="/app?sample=1">Try the sample week</Link></div></section>
+    <footer className="sf-footer"><Link href="/" className="sf-wordmark"><BrandMark />StudyFlow</Link><span>Structure for a changing week.</span><Link href="/privacy">Privacy</Link><a href="https://github.com/jishnutkandregula/StudyFlow" target="_blank" rel="noopener noreferrer">Source ↗</a></footer>
+  </main>;
 }

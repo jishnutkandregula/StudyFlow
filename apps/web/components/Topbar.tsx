@@ -17,8 +17,7 @@ export function Topbar({ now, loading, hasTasks, hasPlan, stale, onGenerate }: P
       <div>
         <p className="kicker" suppressHydrationWarning>{now ? formatLongDate(now) : " "}</p>
         <h1>
-          <span className="headline-line"><span>Make room for</span></span>{" "}
-          <span className="headline-line"><span><em>what matters.</em></span></span>
+          <span className="headline-line"><span>Your next move.</span></span>
         </h1>
       </div>
       <button

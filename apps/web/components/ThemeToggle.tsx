@@ -18,7 +18,7 @@ export function ThemeToggle() {
 
   useEffect(() => {
     setTheme(currentTheme());
-    // The bootstrap script in layout.tsx follows the system setting; mirror it.
+    // Mirror the saved choice and changes made by other theme controls.
     const observer = new MutationObserver(() => setTheme(currentTheme()));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => observer.disconnect();
