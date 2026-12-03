@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScrollIdentity, EditorialReveal } from "../components/landing/ScrollIdentity";
 import { BrandMark } from "../components/BrandMark";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { HeroDemo } from "../components/landing/HeroDemo";
@@ -16,7 +17,8 @@ export default function Home() {
       <HeroMotion />
       <div className="sf-hero-foot"><span>YOUR WORKLOAD. YOUR CAPACITY. YOUR CALL.</span><a href="#how-it-works">Scroll to explore ↓</a></div>
     </section>
-    <section className="sf-manifesto"><span className="sf-overline">A LITTLE HONESTY GOES A LONG WAY</span><p>A full calendar isn’t<br />always a <span>realistic plan.</span></p><div>Flow Health looks at deadlines, available time and your study limits together. When the work cannot fit, you deserve to know.</div></section>
+    <ScrollIdentity />
+    <EditorialReveal />
     <FlowStory />
     <section className="sf-sample-section" id="sample"><div className="sf-section-label"><span>02 / SEE THE TRADEOFF</span><Link href="/app?sample=1">Open the sample workspace ↗</Link></div><div className="sf-section-heading"><h2>A lost evening.<br />An informed next move.</h2><p>Follow one fictional week through a disruption and a computed recovery option. Making room may mean changing a limit. It doesn’t mean the pressure disappears.</p></div><HeroDemo /></section>
     <section className="sf-foundations"><div className="sf-section-label"><span>03 / GROUNDED IN YOUR REAL WEEK</span></div><h2>Less guesswork.<br />More understanding.</h2><div className="sf-feature-grid">

@@ -136,3 +136,25 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   .sf-intro { animation: sf-simple-fade .18s forwards; }.sf-curtain,.sf-curtain .sf-mark,.sf-intro-caption { animation: none; }.sf-intro-resolve { display: none; }.sf-sculpture { transform: none; }.sf-button:hover { transform: none; }
 }
 @keyframes sf-simple-fade { to { opacity: 0; visibility: hidden; } }
+
+/* Scroll particles settle into the wordmark; small screens retain ordinary flow. */
+.sf-scroll-identity { border-top: 1px solid var(--line); }
+.sf-identity-stage { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 80px var(--sf-gutter); text-align: center; }
+.sf-identity-stage canvas { display: none; width: 100%; max-width: 1400px; height: auto; }
+.sf-identity-fallback { font-size: clamp(50px,12vw,180px); letter-spacing: -.075em; padding: 65px 0; }
+.sf-identity-stage>a { font-size: 12px; color: var(--text-2); padding: 15px; }
+.sf-manifesto { position: relative; isolation: isolate; overflow: hidden; background: var(--sf-editorial-bg); color: var(--sf-editorial-text); }
+:root { --sf-editorial-bg: #e8e5e0; --sf-editorial-text: #29252e; --sf-editorial-muted: #655e6c; --sf-lens: #ffffff; }
+:root[data-theme=light] { --sf-editorial-bg: #e5e0e9; }
+.sf-manifesto .sf-overline,.sf-manifesto>div,.sf-manifesto>p span { color: var(--sf-editorial-muted); }
+.sf-editorial-lens { display: none; }
+@media(min-width:900px) and (prefers-reduced-motion:no-preference) {
+  .sf-scroll-identity.is-enhanced { height: 220vh; }
+  .is-enhanced .sf-identity-stage { position: sticky; top: 0; height: 100svh; padding-block: 30px; }
+  .is-enhanced .sf-identity-stage canvas { display: block; max-height: 72vh; object-fit: contain; }
+  .is-enhanced .sf-identity-fallback { display: none; }
+}
+@media(pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .sf-editorial-lens { display: block; position: absolute; width: 230px; height: 230px; border-radius: 50%; background: var(--sf-lens); mix-blend-mode: difference; pointer-events: none; left: var(--reveal-x,50%); top: var(--reveal-y,50%); transform: translate(-50%,-50%); opacity: 0; transition: opacity .3s; }
+  .sf-manifesto:hover .sf-editorial-lens { opacity: 1; }
+}

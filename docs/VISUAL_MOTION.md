@@ -186,3 +186,16 @@ editorial cursor reveal, and the longer optional line-to-logo scroll sequence re
 implementation and browser tuning. The CSS/SVG hero is the current vector treatment, not
 a generated Higgsfield sculpture. Browser screenshot/viewport checks have repeatedly lost
 the Mac connection; desktop and 375px visual acceptance are still outstanding.
+
+## Follow-up implementation
+
+Added a native-scroll particle field that settles into the StudyFlow wordmark, plus
+a contrasting light editorial panel with a fine-pointer circular inversion reveal.
+Mobile and reduced-motion visitors get static type and ordinary stacked content.
+The particle canvas redraws on scroll/resize/theme changes, rather than running an
+unbounded animation loop. Exact visual timing still needs browser acceptance.
+The longer line-to-logo scroll sequence and Higgsfield-generated media remain open.
+
+Prior browser inspection successfully rendered the dark hero at desktop and 375px.
+At 375px the document width equalled the viewport and the measured landing elements
+did not overflow. This does not establish app or recovery interaction acceptance.
