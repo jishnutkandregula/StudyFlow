@@ -2,8 +2,8 @@
 
 Status: approved overall direction and concept A with **SF**, not S. Reference review
 updated 2026-11-22. The owner subsequently approved all remaining concept and asset
-gates. The first implementation is on the branch; generated media is still blocked on
-Higgsfield authentication. No production release is implied.
+gates. The first implementation is on the branch; generated media is now proceeding through the connected
+Higgsfield MCP using the owner-selected free unlimited allowance. No production release is implied.
 
 ## Evidence and limits
 
@@ -134,10 +134,12 @@ review it before spending on video. The owner has approved asset generation and 
 provider-specific billing confirmation are separate requirements.
 
 Intended provider: Higgsfield. Request ChatGPT Image 2.5 and Seedance 2.5; query the actual
-model catalog before selecting an available successor. The CLI is installed but reports
-no selected workspace; fetching available workspaces fails with no response. There is
-no callable Higgsfield MCP in this session. No generation job has been submitted, no
-credits spent, and no substitute provider chosen.
+model catalog before selecting an available successor. The connected MCP is now working. All generations use `use_unlim: true`; credit billing
+is not authorized. GPT Image 2.5 still job: `760e9009-b6f7-416d-b52a-f55dc3e9a9cf`
+(completed, inspected). Seedance 2.5 ambient clip job:
+`9fb6a95b-070b-457c-ae56-168c62b17b1e` (6 seconds, 720p, silent; pending review).
+The original image is a decorative SF sculpture, not a replacement for the precise
+vector brand mark. A 900px square crop is 31,166 bytes in WebP.
 
 Still prompt ready for generation:
 

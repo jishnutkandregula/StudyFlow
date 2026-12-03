@@ -158,3 +158,12 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   .sf-editorial-lens { display: block; position: absolute; width: 230px; height: 230px; border-radius: 50%; background: var(--sf-lens); mix-blend-mode: difference; pointer-events: none; left: var(--reveal-x,50%); top: var(--reveal-y,50%); transform: translate(-50%,-50%); opacity: 0; transition: opacity .3s; }
   .sf-manifesto:hover .sf-editorial-lens { opacity: 1; }
 }
+
+/* The generated sculpture is decorative; all branding and copy remain real SVG/HTML. */
+.sf-generated-frame { position: absolute; inset: 0 0 60px; overflow: hidden; border-radius: 28px; background: var(--surface); }
+.sf-generated-frame img,.sf-generated-frame video { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.sf-generated-frame video { transition: opacity .5s ease; }
+.sf-generated-art .sf-art-caption { bottom: 36px; }
+.sf-motion-toggle { position: absolute; bottom: 8px; border: 0; background: transparent; color: var(--text-3); font: inherit; font-size: 10px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.sf-motion-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .sf-generated-frame video { display: none; transition: none; }.sf-motion-toggle { display: none; } }

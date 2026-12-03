@@ -1,27 +1,44 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { BrandMark } from "../BrandMark";
+import { useEffect, useRef, useState } from "react";
 
+/** Decorative media never delays the intro or supplies product information. */
 export function HeroMotion() {
   const art = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [loadVideo, setLoadVideo] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
     const element = art.current;
     if (!element) return;
-    const media = matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine)");
-    let frame = 0;
-    let x = 0, y = 0;
-    const paint = () => { frame = 0; element.style.setProperty("--pointer-x", `${x}deg`); element.style.setProperty("--pointer-y", `${y}deg`); };
-    const move = (event: PointerEvent) => {
-      if (!media.matches) return;
-      const rect = element.getBoundingClientRect();
-      x = ((event.clientX - rect.left) / rect.width - .5) * 9;
-      y = -((event.clientY - rect.top) / rect.height - .5) * 9;
-      if (!frame) frame = requestAnimationFrame(paint);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    let visible = false;
+    const update = () => {
+      const shouldPlay = visible && !document.hidden && !motion.matches && !connection?.saveData && !paused;
+      if (shouldPlay) {
+        setLoadVideo(true);
+        void video.current?.play().catch(() => setPlaying(false));
+      } else {
+        video.current?.pause();
+        if (motion.matches) setPlaying(false);
+      }
     };
-    const reset = () => { x = y = 0; if (!frame) frame = requestAnimationFrame(paint); };
-    element.addEventListener("pointermove", move); element.addEventListener("pointerleave", reset); media.addEventListener("change", reset);
-    return () => { cancelAnimationFrame(frame); element.removeEventListener("pointermove", move); element.removeEventListener("pointerleave", reset); media.removeEventListener("change", reset); };
-  }, []);
-  return <div className="sf-hero-art" ref={art} aria-hidden="true"><div className="sf-light-field" /><div className="sf-sculpture"><span className="sf-sculpture-frame" /><BrandMark /><span className="sf-sculpture-floor" /></div><span className="sf-art-caption">A LITTLE STRUCTURE. ROOM TO BREATHE.</span></div>;
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }, { threshold: .1 });
+    observer.observe(element);
+    motion.addEventListener("change", update);
+    document.addEventListener("visibilitychange", update);
+    return () => { observer.disconnect(); motion.removeEventListener("change", update); document.removeEventListener("visibilitychange", update); video.current?.pause(); };
+  }, [paused, loadVideo]);
+  return <div className="sf-hero-art sf-generated-art" ref={art}>
+    <div className="sf-generated-frame" aria-hidden="true">
+      {/* Local optimized poster also covers failed or disabled video. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/media/sf-sculpture.webp" alt="" width="900" height="900" fetchPriority="high" />
+      {loadVideo && <video ref={video} src="/media/sf-ambient.mp4" poster="/media/sf-sculpture.webp" muted loop playsInline preload="none" tabIndex={-1} onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)} style={{ opacity: playing ? 1 : 0 }} />}
+    </div>
+    <span className="sf-art-caption">A LITTLE STRUCTURE. ROOM TO BREATHE.</span>
+    {loadVideo && <button className="sf-motion-toggle" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? "Play ambient motion" : "Pause ambient motion"}</button>}
+  </div>;
 }
