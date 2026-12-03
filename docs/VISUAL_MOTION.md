@@ -201,3 +201,38 @@ The longer line-to-logo scroll sequence and Higgsfield-generated media remain op
 Prior browser inspection successfully rendered the dark hero at desktop and 375px.
 At 375px the document width equalled the viewport and the measured landing elements
 did not overflow. This does not establish app or recovery interaction acceptance.
+
+## Frame-level reference review — 2026-12-03
+
+Earlier passes compared the implementation against the written table above rather
+than against the recordings. This pass extracted and inspected frames directly
+(Patike at 3–9s, 11–23s, 26–35s; Inacio at 4–46s, both 3024x1778 at 120fps) and
+compared them with rendered screenshots of the branch at 1440x850.
+
+Two defects were found and fixed:
+
+- The editorial lens was a hard-edged circle using `mix-blend-mode: difference`.
+  Over the headline this produced muddy off-palette colour (olive, mauve) and read
+  as a rendering fault rather than an effect. The reference uses an opaque
+  particle disc with a dissolving edge that reveals alternate copy. Replaced with
+  an opaque dark layer carrying a fine dot grain, masked by a stepped radial
+  gradient. The lens layer repeats the overline and body verbatim and swaps only
+  the closing phrase, whose rendered width was measured in the shipping font and
+  matched to within 5px so the centred lines stay registered. The lens is
+  `aria-hidden` and now also requires `min-width: 900px`, matching the other
+  scroll enhancements; previously a narrow desktop window still rendered it.
+- The particle field sampled the glyph mask on a 6px grid at 1200x600 with a
+  uniform 1.6px dot, which resolved into a sparse scatter rather than a legible
+  wordmark. The backing store is now 2400x1200 with per-dot size, alpha and
+  deterministic jitter, start positions precomputed once, and `fillRect` in place
+  of `arc`. Measured at roughly 61fps while scrolling the section in headless
+  Chromium; dot count rose about fourfold.
+
+Reference signatures that remain deliberately unimplemented, and are not claimed
+anywhere in the product: the persistent rounded inset viewport frame and floating
+pill navigation; the scroll-driven warm gradient shift; and the longer
+line-to-logo sequence. The first two are Patike's framing conventions rather than
+requirements of this spec. The third remains open as recorded above.
+
+Frame-level visual acceptance on the owner's own display, and on a physical
+phone, is still outstanding; the comparisons here were made in headless Chromium.
