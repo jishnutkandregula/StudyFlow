@@ -13,7 +13,7 @@ export default function Home() {
     <LandingIntro />
     <div className="sf-frame" aria-hidden="true" />
     <a href="#main-content" className="sf-skip-link">Skip to content</a>
-    <header className="sf-nav"><Link href="/" className="sf-wordmark" aria-label="StudyFlow home"><BrandMark /><span>StudyFlow</span></Link><nav aria-label="Main navigation"><a href="#how-it-works">The approach</a><a href="#sample">See it work</a></nav><div className="sf-nav-actions"><ThemeToggle /><Link href="/app" className="sf-button sf-button-small">Open planner <span aria-hidden="true">↗</span></Link></div></header>
+    <header className="sf-nav"><Link href="/" className="sf-wordmark" aria-label="StudyFlow home"><BrandMark weight={8} /><span>StudyFlow</span></Link><nav aria-label="Main navigation"><a href="#how-it-works">The approach</a><a href="#sample">See it work</a></nav><div className="sf-nav-actions"><ThemeToggle /><Link href="/app" className="sf-button sf-button-small">Open planner <span aria-hidden="true">↗</span></Link></div></header>
     <section className="sf-hero" id="main-content">
       <div className="sf-hero-copy"><p className="sf-overline">AN ACADEMIC RECOVERY ENGINE</p><h1>Your week<br />can change.<br /><span>Find your way.</span></h1><p className="sf-hero-description">See what fits around your life. Understand where the pressure is. Make a plan for what comes next.</p><div className="sf-hero-actions"><Link className="sf-button" href="/app">Find my flow <span aria-hidden="true">↗</span></Link><a className="sf-text-button" href="#sample">Explore a real example ↓</a></div></div>
       <HeroMotion />
@@ -31,6 +31,6 @@ export default function Home() {
     </div></section>
     <section className="sf-privacy"><div><span className="sf-overline">PRIVATE BY DESIGN</span><h2>Your week.<br />Your boundaries.</h2><Link href="/privacy" className="sf-text-button">Read the privacy details ↗</Link></div><ul><li><span>01</span><p>Canvas and Google Calendar access stays read-only.</p></li><li><span>02</span><p>Calendar event titles stay in your browser. The planner receives busy times.</p></li><li><span>03</span><p>Canvas credentials are encrypted at rest. Delete your saved data in one click.</p></li></ul></section>
     <section className="sf-closing"><BrandMark /><span className="sf-overline">START WITH WHAT’S POSSIBLE</span><h2>Make room<br />for your next move.</h2><div className="sf-hero-actions"><Link className="sf-button" href="/app">Open StudyFlow ↗</Link><Link className="sf-text-button" href="/app?sample=1">Try the sample week</Link></div></section>
-    <footer className="sf-footer"><Link href="/" className="sf-wordmark"><BrandMark />StudyFlow</Link><span>Structure for a changing week.</span><Link href="/privacy">Privacy</Link><a href="https://github.com/jishnutkandregula/StudyFlow" target="_blank" rel="noopener noreferrer">Source ↗</a></footer>
+    <footer className="sf-footer"><Link href="/" className="sf-wordmark"><BrandMark weight={8} />StudyFlow</Link><span>Structure for a changing week.</span><Link href="/privacy">Privacy</Link><a href="https://github.com/jishnutkandregula/StudyFlow" target="_blank" rel="noopener noreferrer">Source ↗</a></footer>
   </main>;
 }

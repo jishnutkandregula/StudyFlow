@@ -66,8 +66,8 @@ export function LineTrace() {
     <div className="sf-trace-stage">
       <span className="sf-overline">ONE MARK. ONE HONEST READ ON THE WEEK.</span>
       <svg ref={svg} className="sf-trace-mark" viewBox={SF_VIEWBOX} fill="none" aria-hidden="true">
-        <mask id="sf-trace-cut" maskUnits="userSpaceOnUse" x="9" y="6" width="84" height="84">
-          <rect x="9" y="6" width="84" height="84" fill="#fff" />
+        <mask id="sf-trace-cut" maskUnits="userSpaceOnUse" x="7" y="4" width="95" height="95">
+          <rect x="7" y="4" width="95" height="95" fill="#fff" />
           <path d={SF_CUT_PATH} stroke="#000" strokeWidth={SF_CUT} />
         </mask>
         <path d={SF_S} mask="url(#sf-trace-cut)" />

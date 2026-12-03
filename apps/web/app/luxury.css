@@ -165,18 +165,18 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 2.7s var(--ease-in-out) both; }
 .sf-intro-mark { width: 168px; height: 168px; color: var(--sf-intro-ink); }
 .sf-intro-strokes path { stroke: currentColor; stroke-linecap: butt; stroke-linejoin: miter;
-  stroke-width: 1.8; stroke-dasharray: 100; stroke-dashoffset: 100;
+  stroke-width: 1.2; stroke-dasharray: 100; stroke-dashoffset: 100;
   animation: sf-draw .8s var(--ease-out) forwards var(--d, 0s),
              sf-weight .6s var(--ease-out) forwards calc(var(--d, 0s) + .62s); }
-.sf-intro-cut { stroke-width: 3.5; animation: sf-cut .6s var(--ease-out) forwards .62s; }
+.sf-intro-cut { stroke-width: 2.3; animation: sf-cut .6s var(--ease-out) forwards .62s; }
 .sf-intro-caption { position: absolute; top: calc(50% + 122px); width: 100%; text-align: center;
   font: 11px var(--font-mono); letter-spacing: .38em; color: var(--sf-intro-ink); animation: sf-caption 2.7s both; }
 .sf-intro-skip { position: absolute; right: 28px; bottom: 28px; pointer-events: auto;
   border: 1px solid rgb(255 255 255 / .22); border-radius: 30px; padding: 12px 18px;
   background: rgb(10 16 34 / .6); color: var(--sf-intro-ink); font-size: 12px; backdrop-filter: blur(6px); }
 @keyframes sf-draw { to { stroke-dashoffset: 0; } }
-@keyframes sf-weight { from { stroke-width: 1.8; } to { stroke-width: 12; } }
-@keyframes sf-cut { from { stroke-width: 3.5; } to { stroke-width: 23; } }
+@keyframes sf-weight { from { stroke-width: 1.2; } to { stroke-width: 5.5; } }
+@keyframes sf-cut { from { stroke-width: 2.3; } to { stroke-width: 10.6; } }
 @keyframes sf-curtain-left { 0%,58% { transform: none; } 94%,100% { transform: translateX(-62%); } }
 @keyframes sf-curtain-right { 0%,58% { transform: none; } 94%,100% { transform: translateX(62%); } }
 @keyframes sf-caption { 0%,36% { opacity: 0; } 52%,84% { opacity: .82; } 100% { opacity: 0; } }
@@ -191,7 +191,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 }
 @media(prefers-reduced-motion:reduce) {
   .sf-landing *, .sf-landing *::before, .sf-landing *::after { scroll-behavior: auto !important; transition: none !important; }
-  .sf-intro { animation: sf-simple-fade .18s forwards; }.sf-curtain,.sf-intro-caption { animation: none; }.sf-intro-strokes path { animation: none; stroke-dashoffset: 0; stroke-width: 12; }.sf-intro-cut { animation: none; stroke-width: 23; }.sf-intro-caption { opacity: .82; }.sf-button:hover { transform: none; }
+  .sf-intro { animation: sf-simple-fade .18s forwards; }.sf-curtain,.sf-intro-caption { animation: none; }.sf-intro-strokes path { animation: none; stroke-dashoffset: 0; stroke-width: 5.5; }.sf-intro-cut { animation: none; stroke-width: 10.6; }.sf-intro-caption { opacity: .82; }.sf-button:hover { transform: none; }
 }
 @keyframes sf-simple-fade { to { opacity: 0; visibility: hidden; } }
 
@@ -208,7 +208,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 /* Static panel keeps the mark modest so the whole panel fits a viewport; the
    enhanced scene scales it up once it has a sticky stage to live in. */
 .sf-trace-mark { width: min(40vw, 290px); height: auto; color: var(--text); }
-.sf-trace-mark path { fill: none; stroke: currentColor; stroke-width: 12; stroke-linecap: butt; stroke-linejoin: miter; }
+.sf-trace-mark path { fill: none; stroke: currentColor; stroke-width: 5.5; stroke-linecap: butt; stroke-linejoin: miter; }
 .sf-trace-mark mask path { stroke: #000; }
 .sf-trace-mark mask rect { fill: #fff; stroke: none; }
 .sf-trace-skip { font: 10px var(--font-mono); letter-spacing: .14em; border-radius: 30px;
@@ -222,7 +222,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   /* A hairline draws the geometry first, then thickens into the mark's real
      weight as the scene settles. The weave cut tracks the stroke so the gap
      stays proportional instead of swallowing the hairline. */
-  .is-enhanced .sf-trace-mark { width: min(54vw, 440px); --w: calc(1.7 + var(--settle, 0) * 10.3);
+  .is-enhanced .sf-trace-mark { width: min(54vw, 440px); --w: calc(1.2 + var(--settle, 0) * 4.3);
     filter: drop-shadow(0 0 14px rgb(255 234 208 / calc(var(--trace, 0) * .3))); }
   .is-enhanced .sf-trace-mark path { stroke-width: var(--w);
     stroke-dashoffset: calc(var(--len, 0) * (1 - var(--trace, 0))); }

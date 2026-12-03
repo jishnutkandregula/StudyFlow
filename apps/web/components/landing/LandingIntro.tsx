@@ -15,8 +15,8 @@ function IntroMark({ suffix }: { suffix: string }) {
   const cut = `sf-intro-cut-${suffix}`;
   const delay = (d: string) => ({ "--d": d }) as CSSProperties;
   return <svg className="sf-intro-mark" viewBox={SF_VIEWBOX} fill="none" aria-hidden="true">
-    <mask id={cut} maskUnits="userSpaceOnUse" x="9" y="6" width="84" height="84">
-      <rect x="9" y="6" width="84" height="84" fill="#fff" />
+    <mask id={cut} maskUnits="userSpaceOnUse" x="7" y="4" width="95" height="95">
+      <rect x="7" y="4" width="95" height="95" fill="#fff" />
       <path className="sf-intro-cut" d={SF_CUT_PATH} stroke="#000" />
     </mask>
     <g className="sf-intro-strokes">

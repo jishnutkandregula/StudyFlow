@@ -8,7 +8,7 @@ const DEPTH = 34;
 /** Per-step offset, in viewBox units, pointing away from the light. */
 const STEP_X = 0.25, STEP_Y = 0.29;
 /** Widened to contain the extruded body, which the mark's own box crops. */
-const SCULPT_VIEWBOX = "10 7 89 89";
+const SCULPT_VIEWBOX = "8 2 101 101";
 
 /** Dark face of the extruded body, nearest step to furthest. */
 function depthTone(i: number) {
@@ -78,8 +78,8 @@ export function HeroMotion() {
       <svg className="sf-sculpt" viewBox={SCULPT_VIEWBOX} fill="none"
         style={{ "--px": "-7deg", "--py": "4deg" } as CSSProperties}>
         <defs>
-          <mask id={cut} maskUnits="userSpaceOnUse" x="9" y="6" width="84" height="84">
-            <rect x="9" y="6" width="84" height="84" fill="#fff" />
+          <mask id={cut} maskUnits="userSpaceOnUse" x="7" y="4" width="95" height="95">
+            <rect x="7" y="4" width="95" height="95" fill="#fff" />
             <path d={SF_CUT_PATH} stroke="#000" strokeWidth={SF_CUT} />
           </mask>
           <linearGradient id={face} x1="0" y1=".12" x2="1" y2=".88">
