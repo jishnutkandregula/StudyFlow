@@ -228,11 +228,47 @@ Two defects were found and fixed:
   of `arc`. Measured at roughly 61fps while scrolling the section in headless
   Chromium; dot count rose about fourfold.
 
-Reference signatures that remain deliberately unimplemented, and are not claimed
-anywhere in the product: the persistent rounded inset viewport frame and floating
-pill navigation; the scroll-driven warm gradient shift; and the longer
-line-to-logo sequence. The first two are Patike's framing conventions rather than
-requirements of this spec. The third remains open as recorded above.
-
 Frame-level visual acceptance on the owner's own display, and on a physical
 phone, is still outstanding; the comparisons here were made in headless Chromium.
+
+## Framing, navigation and the line-to-logo scene — 2026-12-03
+
+The three remaining reference signatures were then built, at the owner's
+direction and ahead of the spec as written.
+
+**Rounded inset viewport frame.** The reference holds the page inside a fixed
+rounded window with a dark surround. Rather than make an inner element the
+scroll container, which would have broken native scrolling, scroll restoration
+and every `getBoundingClientRect` reading in the scroll components, the frame is
+painted as a fixed overlay: a rounded rect with one large spread shadow filling
+everything outside it, plus an inset hairline so the edge reads in both themes.
+It is `pointer-events: none` and purely decorative. The two sticky stages now
+pin to the frame's inner edge rather than the viewport, and the landing carries
+matching padding. Below 900px the inset collapses to zero and the frame is
+removed, so the planner and small screens are untouched.
+
+**Floating pill navigation.** The full-width bar becomes a centred sticky pill
+with a blurred translucent fill. Sticky rather than fixed, so it needs no scroll
+listener. DOM order is unchanged, so the skip link remains the first tab stop
+and the theme toggle stays visible. Below 900px the original bar returns.
+
+**Line-to-logo scene.** A new section between the hero and the particle field.
+Scroll progress drives three custom properties: the panel warms from the page
+ink to a dusk mauve-to-amber gradient, a luminous stroke traces the SF outline
+via `stroke-dashoffset`, and the mark then fills as the scene settles. Stroke
+lengths are measured with `getTotalLength` so the trace is exact for whatever
+geometry the mark carries; the path data is now shared with `BrandMark` rather
+than duplicated. The scene is skippable from a keyboard-reachable control that
+jumps to the recovery engine. Nothing is pinned by script and the wheel is never
+intercepted. Below 900px or under reduced motion the section collapses to a
+short static panel with the mark already drawn, so nobody is made to scroll
+through an animation to reach the content.
+
+The generated media is unchanged: the mark is traced from its own vector, not
+from a generated asset, as the asset specification above requires.
+
+Verified in headless Chromium at 1440x850 and 375px, in both themes: 22 browser
+QA assertions, 8 lens and fallback assertions, and 15 framing, reduced-motion
+and accessibility assertions, alongside ruff, 171 API tests, 13 web tests and
+tsc. Acceptance on the owner's own display and on a physical phone remains
+outstanding.
