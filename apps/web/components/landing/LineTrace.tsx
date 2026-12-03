@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SF_PATH_S, SF_PATH_F } from "../BrandMark";
+import { SF_S, SF_F_STEM, SF_F_TOP, SF_F_MID, SF_CUT, SF_CUT_PATH, SF_VIEWBOX } from "../BrandMark";
 
 /**
  * Scroll-led line-to-logo scene. A luminous stroke traces the SF outline while
@@ -20,7 +20,8 @@ export function LineTrace() {
     const section = root.current, mark = svg.current;
     if (!section || !mark) return;
     const media = matchMedia("(min-width: 900px) and (prefers-reduced-motion: no-preference)");
-    const paths = Array.from(mark.querySelectorAll("path"));
+    // Direct children only: the mask's cut path must stay solid, not get dashed.
+    const paths = Array.from(mark.querySelectorAll<SVGPathElement>(":scope > path"));
     let frame = 0;
 
     // Dash the strokes by their own measured length so the trace is exact for
@@ -64,9 +65,15 @@ export function LineTrace() {
   return <section className="sf-trace" ref={root} aria-label="StudyFlow">
     <div className="sf-trace-stage">
       <span className="sf-overline">ONE MARK. ONE HONEST READ ON THE WEEK.</span>
-      <svg ref={svg} className="sf-trace-mark" viewBox="0 0 80 64" fill="none" aria-hidden="true">
-        <path d={SF_PATH_S} />
-        <path d={SF_PATH_F} />
+      <svg ref={svg} className="sf-trace-mark" viewBox={SF_VIEWBOX} fill="none" aria-hidden="true">
+        <mask id="sf-trace-cut" maskUnits="userSpaceOnUse" x="9" y="6" width="84" height="84">
+          <rect x="9" y="6" width="84" height="84" fill="#fff" />
+          <path d={SF_CUT_PATH} stroke="#000" strokeWidth={SF_CUT} />
+        </mask>
+        <path d={SF_S} mask="url(#sf-trace-cut)" />
+        <path d={SF_F_STEM} />
+        <path d={SF_F_TOP} />
+        <path d={SF_F_MID} />
       </svg>
       <a className="sf-trace-skip" href="#how-it-works">Skip ahead ↓</a>
     </div>

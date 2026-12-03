@@ -22,7 +22,7 @@
   --sf-sculpture: #66636e; --sf-sculpture-shadow: #b4aeba;
 }
 em, .topbar h1 em, .lp-final em { font-style: normal; }
-.sf-mark { width: 40px; height: 32px; display: block; flex: 0 0 auto; }
+.sf-mark { width: 34px; height: 34px; display: block; flex: 0 0 auto; }
 .sf-landing { overflow: clip; background: var(--bg); color: var(--text); --sf-gutter: clamp(22px, 5.4vw, 88px); }
 
 /* Fixed rounded window. Painted as an overlay rather than a scroll container so
@@ -156,7 +156,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-closing { padding: 130px var(--sf-gutter); display: flex; align-items: center; flex-direction: column; text-align: center; background: radial-gradient(ellipse at 10% 100%,rgb(var(--sf-cyan) / var(--sf-light-strength)),transparent 45%),radial-gradient(ellipse at 80% 100%,rgb(var(--sf-peach) / var(--sf-light-strength)),transparent 45%); }.sf-closing>.sf-mark { margin-bottom: 40px; }.sf-closing h2 { margin: 25px 0 5px; font-size: clamp(48px,7.3vw,110px); }.sf-closing .sf-hero-actions { justify-content: center; }
 .sf-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 30px; padding: 30px var(--sf-gutter); border-top: 1px solid var(--line); font-size: 11px; color: var(--text-3); }.sf-footer .sf-wordmark { color: var(--text); font-size: 17px; }.sf-footer .sf-mark { width: 30px; height: 24px; }.sf-footer>span { margin-right: auto; }
 /* The overlay cannot intercept the page, even if JavaScript stops mid-intro. */
-.sf-intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; animation: sf-intro-release 2.9s step-end forwards; }.sf-curtain { position: absolute; inset: 0; background: var(--sf-intro-bg); display: grid; place-items: center; }.sf-curtain .sf-mark { width: 180px; height: 144px; color: var(--sf-intro-ink); animation: sf-mark-arrive .9s ease-out both; }.sf-curtain-left { clip-path: inset(0 50% 0 0); animation: sf-curtain-left 2.7s var(--ease-in-out) both; }.sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 2.7s var(--ease-in-out) both; }.sf-intro-caption { position: absolute; top: calc(50% + 105px); width: 100%; text-align: center; font: 11px var(--font-mono); letter-spacing: .35em; color: var(--sf-intro-ink); animation: sf-caption 1.5s both; }.sf-intro-skip { position: absolute; right: 28px; bottom: 28px; pointer-events: auto; border: 1px solid var(--line); border-radius: 30px; padding: 12px 18px; background: var(--sf-intro-bg); color: var(--sf-intro-ink); font-size: 12px; }.sf-intro-resolve { position: absolute; left: calc(50% - 90px); top: calc(50% - 72px); color: var(--text); animation: sf-resolve 2.7s var(--ease-out) both; transform-origin: 0 0; }.sf-intro-resolve .sf-mark { width: 180px; height: 144px; }
+.sf-intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; animation: sf-intro-release 2.9s step-end forwards; }.sf-curtain { position: absolute; inset: 0; background: var(--sf-intro-bg); display: grid; place-items: center; }.sf-curtain .sf-mark { width: 152px; height: 152px; color: var(--sf-intro-ink); animation: sf-mark-arrive .9s ease-out both; }.sf-curtain-left { clip-path: inset(0 50% 0 0); animation: sf-curtain-left 2.7s var(--ease-in-out) both; }.sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 2.7s var(--ease-in-out) both; }.sf-intro-caption { position: absolute; top: calc(50% + 105px); width: 100%; text-align: center; font: 11px var(--font-mono); letter-spacing: .35em; color: var(--sf-intro-ink); animation: sf-caption 1.5s both; }.sf-intro-skip { position: absolute; right: 28px; bottom: 28px; pointer-events: auto; border: 1px solid var(--line); border-radius: 30px; padding: 12px 18px; background: var(--sf-intro-bg); color: var(--sf-intro-ink); font-size: 12px; }.sf-intro-resolve { position: absolute; left: calc(50% - 90px); top: calc(50% - 72px); color: var(--text); animation: sf-resolve 2.7s var(--ease-out) both; transform-origin: 0 0; }.sf-intro-resolve .sf-mark { width: 152px; height: 152px; }
 @keyframes sf-mark-arrive { 0% { opacity: 0; transform: scale(.92); color: var(--accent); } 50% { opacity: 1; color: var(--accent); } 100% { transform: none; color: var(--sf-intro-ink); } }
 @keyframes sf-curtain-left { 0%,33% { transform: none; } 70%,100% { transform: translateX(-60%); } }
 @keyframes sf-curtain-right { 0%,33% { transform: none; } 70%,100% { transform: translateX(60%); } }
@@ -169,7 +169,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   .sf-nav { gap: 15px; }.sf-nav nav { display: none; }.sf-nav-actions { margin-left: auto; gap: 14px; }.sf-hero { min-height: auto; grid-template-columns: 1fr; padding-top: 25px; }.sf-hero-copy { padding-bottom: 0; }.sf-hero h1 { font-size: clamp(56px,10vw,85px); }.sf-hero-art { height: 420px; min-height: 0; margin-top: 10px; }.sf-sculpture { width: 340px; }.sf-art-caption { bottom: 10px; }.sf-hero-foot { margin-top: 15px; }.sf-chapter { gap: 25px; min-height: 500px; }.sf-chapter-copy h2 { font-size: 40px; }.sf-chapter-art { min-width: 0; }.sf-story-stage { padding-block: 60px; }.sf-demo-body { grid-template-columns: 1fr; }.sf-demo-assessment { border-right: 0; border-bottom: 1px solid var(--line); }.sf-demo-assessment dl { max-width: 400px; }.sf-demo-calendar { padding: 30px; }.sf-demo-day-grid { height: 420px; }.sf-section-heading { gap: 35px; }.sf-feature-grid { gap: 25px; }.sf-feature-grid h3 { font-size: 21px; }.sf-privacy { gap: 35px; }
 }
 @media(max-width:599px) {
-  .sf-nav { padding-block: 20px; }.sf-wordmark { font-size: 18px; gap: 7px; }.sf-wordmark .sf-mark { width: 30px; height: 24px; }.sf-nav .sf-button { font-size: 10px; gap: 10px; padding: 9px 12px; min-height: 38px; }.sf-nav-actions { gap: 10px; }.sf-nav-actions .theme-toggle { width: 30px; height: 30px; }.sf-hero h1 { font-size: clamp(51px,12.5vw,72px); }.sf-hero-copy .sf-overline { font-size: 8px; }.sf-hero-description { font-size: 14px; }.sf-hero-actions { gap: 15px; }.sf-hero-actions .sf-text-button { font-size: 11px; }.sf-hero-art { height: 350px; }.sf-sculpture { width: 290px; }.sf-art-caption { font-size: 8px; }.sf-hero-foot { font-size: 8px; }.sf-hero-foot>span { max-width: 140px; }.sf-hero-foot>a { align-self: end; }.sf-manifesto-copy { padding-block: 90px; }.sf-manifesto .sf-overline { font-size: 8px; }.sf-manifesto-copy>div { font-size: 13px; }.sf-story-stage { padding-top: 35px; }.sf-chapter { grid-template-columns: 1fr; gap: 10px; padding-top: 65px; }.sf-chapter-copy h2 { font-size: 43px; }.sf-chapter-copy small { margin-top: 20px; }.sf-chapter-art { max-width: 350px; justify-self: center; margin: 25px 0 15px; }.sf-chapter+.sf-chapter { border-top: 1px solid var(--line); margin-top: 35px; }.sf-chapter-copy p { font-size: 14px; }.sf-sample-section,.sf-foundations { padding-block: 65px; }.sf-section-label { font-size: 9px; }.sf-section-label a { font-size: 11px; }.sf-section-heading { grid-template-columns: 1fr; gap: 25px; margin: 35px 0; }.sf-section-heading>p { justify-self: start; font-size: 13px; }.sf-demo-toolbar { padding: 13px 15px; font-size: 9px; }.sf-demo-assessment { padding: 24px 18px; }.sf-demo-calendar { padding: 22px 12px; gap: 7px; }.sf-demo-day-grid { height: 420px; }.sf-demo-session,.sf-demo-busy { left: 11px; right: 2px; padding: 6px 3px; }.sf-demo-session strong { font-size: 8px; }.sf-demo-reasons { padding: 17px; font-size: 11px; }.sf-feature-grid { grid-template-columns: 1fr; gap: 38px; }.sf-feature-grid h3 { margin-top: 24px; font-size: 25px; }.sf-feature-detail { margin-top: 22px; }.sf-privacy { grid-template-columns: 1fr; padding-block: 55px; gap: 20px; }.sf-closing { padding-block: 90px; }.sf-footer { gap: 22px; }.sf-footer>span { order: 4; width: 100%; }.sf-footer .sf-wordmark { margin-right: auto; }.sf-intro-skip { right: 20px; bottom: 20px; }
+  .sf-nav { padding-block: 20px; }.sf-wordmark { font-size: 18px; gap: 7px; }.sf-wordmark .sf-mark { width: 27px; height: 27px; }.sf-nav .sf-button { font-size: 10px; gap: 10px; padding: 9px 12px; min-height: 38px; }.sf-nav-actions { gap: 10px; }.sf-nav-actions .theme-toggle { width: 30px; height: 30px; }.sf-hero h1 { font-size: clamp(51px,12.5vw,72px); }.sf-hero-copy .sf-overline { font-size: 8px; }.sf-hero-description { font-size: 14px; }.sf-hero-actions { gap: 15px; }.sf-hero-actions .sf-text-button { font-size: 11px; }.sf-hero-art { height: 350px; }.sf-sculpture { width: 290px; }.sf-art-caption { font-size: 8px; }.sf-hero-foot { font-size: 8px; }.sf-hero-foot>span { max-width: 140px; }.sf-hero-foot>a { align-self: end; }.sf-manifesto-copy { padding-block: 90px; }.sf-manifesto .sf-overline { font-size: 8px; }.sf-manifesto-copy>div { font-size: 13px; }.sf-story-stage { padding-top: 35px; }.sf-chapter { grid-template-columns: 1fr; gap: 10px; padding-top: 65px; }.sf-chapter-copy h2 { font-size: 43px; }.sf-chapter-copy small { margin-top: 20px; }.sf-chapter-art { max-width: 350px; justify-self: center; margin: 25px 0 15px; }.sf-chapter+.sf-chapter { border-top: 1px solid var(--line); margin-top: 35px; }.sf-chapter-copy p { font-size: 14px; }.sf-sample-section,.sf-foundations { padding-block: 65px; }.sf-section-label { font-size: 9px; }.sf-section-label a { font-size: 11px; }.sf-section-heading { grid-template-columns: 1fr; gap: 25px; margin: 35px 0; }.sf-section-heading>p { justify-self: start; font-size: 13px; }.sf-demo-toolbar { padding: 13px 15px; font-size: 9px; }.sf-demo-assessment { padding: 24px 18px; }.sf-demo-calendar { padding: 22px 12px; gap: 7px; }.sf-demo-day-grid { height: 420px; }.sf-demo-session,.sf-demo-busy { left: 11px; right: 2px; padding: 6px 3px; }.sf-demo-session strong { font-size: 8px; }.sf-demo-reasons { padding: 17px; font-size: 11px; }.sf-feature-grid { grid-template-columns: 1fr; gap: 38px; }.sf-feature-grid h3 { margin-top: 24px; font-size: 25px; }.sf-feature-detail { margin-top: 22px; }.sf-privacy { grid-template-columns: 1fr; padding-block: 55px; gap: 20px; }.sf-closing { padding-block: 90px; }.sf-footer { gap: 22px; }.sf-footer>span { order: 4; width: 100%; }.sf-footer .sf-wordmark { margin-right: auto; }.sf-intro-skip { right: 20px; bottom: 20px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .sf-landing *, .sf-landing *::before, .sf-landing *::after { scroll-behavior: auto !important; transition: none !important; }
@@ -182,13 +182,17 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
    already drawn; only the enhanced branch adds height, stickiness and motion. */
 .sf-trace { position: relative; border-top: 1px solid var(--line); }
 .sf-trace-stage { position: relative; overflow: hidden; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: clamp(34px, 5vh, 58px);
-  padding: clamp(80px, 11vw, 150px) var(--sf-gutter); text-align: center; }
+  align-items: center; justify-content: center; gap: clamp(26px, 4vh, 44px);
+  padding: clamp(58px, 7vw, 96px) var(--sf-gutter); text-align: center; }
 .sf-trace-stage::before { content: ""; position: absolute; inset: 0; opacity: 0;
   background: linear-gradient(168deg, #3a2e47 0%, #7c5560 40%, #bf834e 76%, #e2a86c 100%); }
 .sf-trace-stage > * { position: relative; }
-.sf-trace-mark { width: min(58vw, 500px); height: auto; color: var(--text); }
-.sf-trace-mark path { fill: currentColor; fill-opacity: 1; stroke: none; }
+/* Static panel keeps the mark modest so the whole panel fits a viewport; the
+   enhanced scene scales it up once it has a sticky stage to live in. */
+.sf-trace-mark { width: min(40vw, 290px); height: auto; color: var(--text); }
+.sf-trace-mark path { fill: none; stroke: currentColor; stroke-width: 12; stroke-linecap: butt; stroke-linejoin: miter; }
+.sf-trace-mark mask path { stroke: #000; }
+.sf-trace-mark mask rect { fill: #fff; stroke: none; }
 .sf-trace-skip { font: 10px var(--font-mono); letter-spacing: .14em; border-radius: 30px;
   padding: 12px 21px; color: #f7f2ea; background: rgb(18 15 22 / .55);
   border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(6px); }
@@ -197,11 +201,14 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   .is-enhanced .sf-trace-stage { position: sticky; top: var(--sf-frame-inset);
     height: calc(100svh - var(--sf-frame-inset) * 2); padding-block: clamp(40px, 6vh, 70px); }
   .is-enhanced .sf-trace-stage::before { opacity: calc(var(--warm, 0) * .95); }
-  /* Outline draws first, then the mark fills as the scene settles. */
-  .is-enhanced .sf-trace-mark path { fill-opacity: var(--settle, 0);
-    stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  /* A hairline draws the geometry first, then thickens into the mark's real
+     weight as the scene settles. The weave cut tracks the stroke so the gap
+     stays proportional instead of swallowing the hairline. */
+  .is-enhanced .sf-trace-mark { width: min(54vw, 440px); --w: calc(1.7 + var(--settle, 0) * 10.3);
+    filter: drop-shadow(0 0 14px rgb(255 234 208 / calc(var(--trace, 0) * .3))); }
+  .is-enhanced .sf-trace-mark path { stroke-width: var(--w);
     stroke-dashoffset: calc(var(--len, 0) * (1 - var(--trace, 0))); }
-  .is-enhanced .sf-trace-mark { filter: drop-shadow(0 0 14px rgb(255 234 208 / calc(var(--trace, 0) * .3))); }
+  .is-enhanced .sf-trace-mark mask path { stroke-width: calc(var(--w) * 1.92); stroke-dashoffset: 0; }
 }
 
 .sf-scroll-identity { border-top: 1px solid var(--line); }

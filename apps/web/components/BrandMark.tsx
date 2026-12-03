@@ -1,11 +1,41 @@
-/** Split SF monogram geometry, shared by the mark and the scroll trace. */
-export const SF_PATH_S = "M36 8H18C10 8 6 13 6 21v5c0 8 4 12 12 12h8v8H6v10h20c8 0 12-4 12-12v-5c0-8-4-12-12-12H16v-9h20V8Z";
-export const SF_PATH_F = "M44 8h30v10H54v12h17v10H54v16H44V8Z";
+"use client";
 
-/** Original split SF monogram. The two paths remain legible at favicon size. */
+import { useId } from "react";
+
+/**
+ * Split SF monogram, drawn as stroked centrelines rather than filled outlines.
+ *
+ * The F's stem crosses in front of the S, and the S is cut away where they meet
+ * so the two read as woven rather than merged. Stroking centrelines also means
+ * the scroll trace can draw this exact geometry with stroke-dashoffset instead
+ * of carrying a second copy of the artwork.
+ */
+export const SF_S = "M58 30C58 22 50 16 39 16C28 16 19 22 19 31C19 40 28 44 39 46C50 48 59 52 59 61C59 70 50 76 39 76C28 76 19 70 19 62";
+export const SF_F_STEM = "M62 84L62 22";
+/** The weave cut, kept clear of the S's top terminal so only the lower
+ *  crossing opens; cutting the full stem clipped the terminal into a stub. */
+export const SF_CUT_PATH = "M62 86L62 38";
+export const SF_F_TOP = "M56 22L88 22";
+export const SF_F_MID = "M56 50L82 50";
+/** Weight of the resolved mark, and the width of the cut that opens the weave. */
+export const SF_STROKE = 12;
+export const SF_CUT = 23;
+export const SF_VIEWBOX = "9 6 84 84";
+
 export function BrandMark({ className = "" }: { className?: string }) {
-  return <svg className={`sf-mark ${className}`} viewBox="0 0 80 64" fill="none" aria-hidden="true">
-    <path className="sf-mark-s" fill="currentColor" d={SF_PATH_S} />
-    <path className="sf-mark-f" fill="currentColor" d={SF_PATH_F} />
+  // Unique per instance: several marks share a page and a repeated id would
+  // make every one of them reuse the first mask.
+  const cut = `sf-cut-${useId().replace(/:/g, "")}`;
+  return <svg className={`sf-mark ${className}`} viewBox={SF_VIEWBOX} fill="none" aria-hidden="true">
+    <mask id={cut} maskUnits="userSpaceOnUse" x="9" y="6" width="84" height="84">
+      <rect x="9" y="6" width="84" height="84" fill="#fff" />
+      <path d={SF_CUT_PATH} stroke="#000" strokeWidth={SF_CUT} />
+    </mask>
+    <g stroke="currentColor" strokeWidth={SF_STROKE} strokeLinecap="butt" strokeLinejoin="miter">
+      <path className="sf-mark-s" d={SF_S} mask={`url(#${cut})`} />
+      <path className="sf-mark-f" d={SF_F_STEM} />
+      <path className="sf-mark-f" d={SF_F_TOP} />
+      <path className="sf-mark-f" d={SF_F_MID} />
+    </g>
   </svg>;
 }
