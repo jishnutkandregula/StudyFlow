@@ -9,7 +9,7 @@
   --text: #f0eeeb; --text-2: #b8b5bd; --text-3: #93909b;
   --sf-cyan: 75 169 186; --sf-violet: 123 83 168; --sf-peach: 212 142 109;
   --sf-light-strength: .18; --sf-button-bg: #eeeae5; --sf-button-text: #16151a;
-  --sf-intro-bg: #08080d; --sf-intro-ink: #faf8f4;
+  --sf-intro-bg: #0b1226; --sf-intro-ink: #f6f3ec;
   --sf-sculpture: #c5c4ce; --sf-sculpture-shadow: #42414c;
   --blob-opacity: .11;
 }
@@ -156,12 +156,30 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-closing { padding: 130px var(--sf-gutter); display: flex; align-items: center; flex-direction: column; text-align: center; background: radial-gradient(ellipse at 10% 100%,rgb(var(--sf-cyan) / var(--sf-light-strength)),transparent 45%),radial-gradient(ellipse at 80% 100%,rgb(var(--sf-peach) / var(--sf-light-strength)),transparent 45%); }.sf-closing>.sf-mark { margin-bottom: 40px; }.sf-closing h2 { margin: 25px 0 5px; font-size: clamp(48px,7.3vw,110px); }.sf-closing .sf-hero-actions { justify-content: center; }
 .sf-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 30px; padding: 30px var(--sf-gutter); border-top: 1px solid var(--line); font-size: 11px; color: var(--text-3); }.sf-footer .sf-wordmark { color: var(--text); font-size: 17px; }.sf-footer .sf-mark { width: 30px; height: 24px; }.sf-footer>span { margin-right: auto; }
 /* The overlay cannot intercept the page, even if JavaScript stops mid-intro. */
-.sf-intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; animation: sf-intro-release 2.9s step-end forwards; }.sf-curtain { position: absolute; inset: 0; background: var(--sf-intro-bg); display: grid; place-items: center; }.sf-curtain .sf-mark { width: 152px; height: 152px; color: var(--sf-intro-ink); animation: sf-mark-arrive .9s ease-out both; }.sf-curtain-left { clip-path: inset(0 50% 0 0); animation: sf-curtain-left 2.7s var(--ease-in-out) both; }.sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 2.7s var(--ease-in-out) both; }.sf-intro-caption { position: absolute; top: calc(50% + 105px); width: 100%; text-align: center; font: 11px var(--font-mono); letter-spacing: .35em; color: var(--sf-intro-ink); animation: sf-caption 1.5s both; }.sf-intro-skip { position: absolute; right: 28px; bottom: 28px; pointer-events: auto; border: 1px solid var(--line); border-radius: 30px; padding: 12px 18px; background: var(--sf-intro-bg); color: var(--sf-intro-ink); font-size: 12px; }.sf-intro-resolve { position: absolute; left: calc(50% - 90px); top: calc(50% - 72px); color: var(--text); animation: sf-resolve 2.7s var(--ease-out) both; transform-origin: 0 0; }.sf-intro-resolve .sf-mark { width: 152px; height: 152px; }
-@keyframes sf-mark-arrive { 0% { opacity: 0; transform: scale(.92); color: var(--accent); } 50% { opacity: 1; color: var(--accent); } 100% { transform: none; color: var(--sf-intro-ink); } }
-@keyframes sf-curtain-left { 0%,33% { transform: none; } 70%,100% { transform: translateX(-60%); } }
-@keyframes sf-curtain-right { 0%,33% { transform: none; } 70%,100% { transform: translateX(60%); } }
-@keyframes sf-caption { 0% { opacity: 0; } 35%,65% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes sf-resolve { 0%,63% { opacity: 0; transform: scale(.85); } 73% { opacity: .8; transform: scale(1); } 98%,100% { opacity: 0; transform: translate(calc(-50vw + var(--sf-gutter) + 90px),calc(-50vh + 104px)) scale(.22); } }
+/* Curtain intro. The mark is drawn rather than placed, then the panels part to
+   reveal the framed page beneath. Everything is released by 2.9s regardless. */
+.sf-intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; animation: sf-intro-release 2.9s step-end forwards; }
+.sf-curtain { position: absolute; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(118% 88% at 50% 40%, #17223f 0%, #0b1226 52%, #070b18 100%); }
+.sf-curtain-left { clip-path: inset(0 50% 0 0); animation: sf-curtain-left 2.7s var(--ease-in-out) both; }
+.sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 2.7s var(--ease-in-out) both; }
+.sf-intro-mark { width: 168px; height: 168px; color: var(--sf-intro-ink); }
+.sf-intro-strokes path { stroke: currentColor; stroke-linecap: butt; stroke-linejoin: miter;
+  stroke-width: 1.8; stroke-dasharray: 100; stroke-dashoffset: 100;
+  animation: sf-draw .8s var(--ease-out) forwards var(--d, 0s),
+             sf-weight .6s var(--ease-out) forwards calc(var(--d, 0s) + .62s); }
+.sf-intro-cut { stroke-width: 3.5; animation: sf-cut .6s var(--ease-out) forwards .62s; }
+.sf-intro-caption { position: absolute; top: calc(50% + 122px); width: 100%; text-align: center;
+  font: 11px var(--font-mono); letter-spacing: .38em; color: var(--sf-intro-ink); animation: sf-caption 2.7s both; }
+.sf-intro-skip { position: absolute; right: 28px; bottom: 28px; pointer-events: auto;
+  border: 1px solid rgb(255 255 255 / .22); border-radius: 30px; padding: 12px 18px;
+  background: rgb(10 16 34 / .6); color: var(--sf-intro-ink); font-size: 12px; backdrop-filter: blur(6px); }
+@keyframes sf-draw { to { stroke-dashoffset: 0; } }
+@keyframes sf-weight { from { stroke-width: 1.8; } to { stroke-width: 12; } }
+@keyframes sf-cut { from { stroke-width: 3.5; } to { stroke-width: 23; } }
+@keyframes sf-curtain-left { 0%,58% { transform: none; } 94%,100% { transform: translateX(-62%); } }
+@keyframes sf-curtain-right { 0%,58% { transform: none; } 94%,100% { transform: translateX(62%); } }
+@keyframes sf-caption { 0%,36% { opacity: 0; } 52%,84% { opacity: .82; } 100% { opacity: 0; } }
 @keyframes sf-intro-release { to { visibility: hidden; } }
 /* Daily workspace: same identity, ordinary scrolling and compact controls. */
 .logo>.sf-mark { width: 30px; height: 24px; color: var(--text); }.rail .logo { gap: 8px; font-weight: 550; }.topbar h1 { font-size: clamp(32px,3.5vw,48px); font-weight: 450; letter-spacing: -.055em; line-height: 1.1; }.glow-button { background: var(--sf-button-bg); color: var(--sf-button-text); box-shadow: none; font-weight: 550; border-radius: 100px; }.glow-button:hover { box-shadow: 0 7px 25px rgb(var(--accent-rgb) / .14); }.flow-health-card { background: linear-gradient(115deg,rgb(var(--accent-rgb) / .075),transparent 65%),var(--surface); border-color: rgb(var(--accent-rgb) / .22); box-shadow: var(--shadow-card); }.flow-health-card h2 { font-size: 30px; font-weight: 450; letter-spacing: -.05em; }.flow-health-metrics strong { font-weight: 450; }.connection-ribbon { background: var(--surface); margin-top: 25px; border-color: var(--line); }.connection-ribbon:after { display: none; }.ambient-one { background: rgb(var(--sf-violet)); opacity: .09; }.ambient-two { background: rgb(var(--sf-cyan)); opacity: .06; }.recovery-dialog { background: var(--surface-solid); }.surface,.preferences-panel,.pulse-card,.mini-stats { box-shadow: none; }.rail nav a.active { background: rgb(var(--accent-rgb) / .09); }.now-card { background: var(--surface-solid); }.now-card:before { opacity: .2; }
@@ -173,7 +191,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 }
 @media(prefers-reduced-motion:reduce) {
   .sf-landing *, .sf-landing *::before, .sf-landing *::after { scroll-behavior: auto !important; transition: none !important; }
-  .sf-intro { animation: sf-simple-fade .18s forwards; }.sf-curtain,.sf-curtain .sf-mark,.sf-intro-caption { animation: none; }.sf-intro-resolve { display: none; }.sf-sculpture { transform: none; }.sf-button:hover { transform: none; }
+  .sf-intro { animation: sf-simple-fade .18s forwards; }.sf-curtain,.sf-intro-caption { animation: none; }.sf-intro-strokes path { animation: none; stroke-dashoffset: 0; stroke-width: 12; }.sf-intro-cut { animation: none; stroke-width: 23; }.sf-intro-caption { opacity: .82; }.sf-sculpture { transform: none; }.sf-button:hover { transform: none; }
 }
 @keyframes sf-simple-fade { to { opacity: 0; visibility: hidden; } }
 
