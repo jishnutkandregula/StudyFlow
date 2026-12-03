@@ -24,6 +24,45 @@
 em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-mark { width: 40px; height: 32px; display: block; flex: 0 0 auto; }
 .sf-landing { overflow: clip; background: var(--bg); color: var(--text); --sf-gutter: clamp(22px, 5.4vw, 88px); }
+
+/* Fixed rounded window. Painted as an overlay rather than a scroll container so
+   native scrolling, scroll restoration and the sticky stages are untouched; the
+   surround is one large spread shadow outside the rounded rect. Landing only —
+   the planner needs its full width. */
+:root { --sf-frame-inset: 0px; --sf-frame-radius: 0px; --sf-frame-surround: #000; --sf-frame-edge: rgb(255 255 255 / .08); }
+:root[data-theme=light] { --sf-frame-surround: #221e29; --sf-frame-edge: rgb(255 255 255 / .14); }
+:root { --sf-pill-bg: rgb(26 25 33 / .62); --sf-pill-edge: rgb(255 255 255 / .1); }
+:root[data-theme=light] { --sf-pill-bg: rgb(255 255 255 / .72); --sf-pill-edge: rgb(0 0 0 / .09); }
+.sf-frame { display: none; }
+@media (min-width: 900px) {
+  :root { --sf-frame-inset: 13px; --sf-frame-radius: 24px; }
+  .sf-frame { display: block; position: fixed; inset: var(--sf-frame-inset); z-index: 60;
+    border-radius: var(--sf-frame-radius); pointer-events: none;
+    box-shadow: 0 0 0 100vmax var(--sf-frame-surround), inset 0 0 0 1px var(--sf-frame-edge); }
+  /* Keep the page clear of the surround on all four edges. */
+  .sf-landing { padding: var(--sf-frame-inset) var(--sf-frame-inset) 0; }
+  .sf-footer { margin-bottom: var(--sf-frame-inset); }
+
+  /* Floating navigation pill. Sticky rather than fixed so it scrolls with the
+     document and needs no scroll listener; sits under the frame edge so the
+     hairline always reads on top of it. DOM order is unchanged, so the skip
+     link remains the first tab stop. */
+  /* Scoped with .sf-landing so these win over the base rules below regardless
+     of source order. */
+  .sf-landing .sf-nav { position: sticky; top: calc(var(--sf-frame-inset) + 11px); z-index: 55;
+    width: max-content; max-width: calc(100% - var(--sf-gutter)); margin: 15px auto 0;
+    gap: 26px; padding: 8px 8px 8px 22px; border-radius: 100px;
+    background: var(--sf-pill-bg); border: 1px solid var(--sf-pill-edge);
+    backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 10px 34px -16px rgb(0 0 0 / .7); }
+  .sf-landing .sf-nav nav { margin: 0; gap: 26px; }
+  .sf-landing .sf-nav .sf-button { padding: 11px 19px; min-height: 40px; gap: 16px; font-size: 12px; }
+  .sf-landing .sf-nav-actions { gap: 14px; }
+  /* The hero sits directly under the pill rather than under a full-width bar,
+     and its height accounts for the pill and both frame edges so the foot row
+     stays above the fold. */
+  .sf-landing .sf-hero { padding-top: 10px; min-height: 0; height: calc(100svh - 196px); }
+}
 .sf-landing a { color: inherit; text-decoration: none; }
 .sf-landing :is(button,a,summary):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 5px; }
 .sf-landing :is(h1,h2,h3,p) { margin: 0; }
@@ -40,7 +79,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-button:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgb(var(--accent-rgb) / .14); }
 .sf-button-small { padding: 11px 19px; font-size: 12px; gap: 22px; }
 .sf-text-button { border: 0; background: none; color: var(--text); font-size: 13px; padding: 13px 0; display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 5px; }
-.sf-skip-link { position: fixed; top: 12px; left: 12px; padding: 14px; background: var(--surface-solid); z-index: 1100; transform: translateY(-200%); }
+.sf-skip-link { position: fixed; top: calc(var(--sf-frame-inset) + 10px); left: calc(var(--sf-frame-inset) + 10px); padding: 14px; background: var(--surface-solid); z-index: 1100; transform: translateY(-200%); }
 .sf-skip-link:focus { transform: none; }
 .sf-hero { min-height: min(850px, calc(100svh - 100px)); display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; padding: 55px var(--sf-gutter) 0; position: relative; }
 .sf-hero::before { content: ""; position: absolute; pointer-events: none; inset: -160px -10% 0; background: radial-gradient(ellipse at 14% 0%, rgb(var(--sf-peach) / var(--sf-light-strength)), transparent 33%), radial-gradient(ellipse at 70% 10%, rgb(var(--sf-violet) / var(--sf-light-strength)), transparent 40%), radial-gradient(ellipse at 100% 30%, rgb(var(--sf-cyan) / var(--sf-light-strength)), transparent 35%); }
@@ -89,7 +128,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-chapter-nav { display: flex; gap: 34px; margin: 0; }.sf-chapter-nav button { flex: 1; border: 0; color: var(--text-3); background: none; text-align: left; font-size: 12px; padding: 15px 0; position: relative; }.sf-chapter-nav button span { margin-right: 15px; font: 10px var(--font-mono); }.sf-chapter-nav i { display: block; height: 1px; background: var(--line); margin-top: 20px; }.sf-chapter-nav [aria-current] { color: var(--text); }.sf-chapter-nav [aria-current] i { background: var(--accent-text); }
 @media(min-width:900px) and (prefers-reduced-motion:no-preference) {
   .sf-story.is-enhanced { height: 330vh; }
-  .is-enhanced .sf-story-stage { position: sticky; top: 0; height: 100svh; min-height: 610px; display: flex; flex-direction: column; justify-content: space-between; }
+  .is-enhanced .sf-story-stage { position: sticky; top: var(--sf-frame-inset); height: calc(100svh - var(--sf-frame-inset) * 2); min-height: 610px; display: flex; flex-direction: column; justify-content: space-between; }
   .is-enhanced .sf-chapters { position: relative; flex: 1; min-height: 0; }
   .is-enhanced .sf-chapter { position: absolute; inset: 0; min-height: 0; opacity: 0; transform: translateY(30px) scale(.97); transition: opacity .55s, transform .85s var(--ease-out); pointer-events: none; }
   .is-enhanced .sf-chapter.is-active { opacity: 1; transform: none; pointer-events: auto; }
@@ -139,6 +178,32 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 @keyframes sf-simple-fade { to { opacity: 0; visibility: hidden; } }
 
 /* Scroll particles settle into the wordmark; small screens retain ordinary flow. */
+/* Line-to-logo scene. Base styles render a short static panel with the mark
+   already drawn; only the enhanced branch adds height, stickiness and motion. */
+.sf-trace { position: relative; border-top: 1px solid var(--line); }
+.sf-trace-stage { position: relative; overflow: hidden; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: clamp(34px, 5vh, 58px);
+  padding: clamp(80px, 11vw, 150px) var(--sf-gutter); text-align: center; }
+.sf-trace-stage::before { content: ""; position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(168deg, #3a2e47 0%, #7c5560 40%, #bf834e 76%, #e2a86c 100%); }
+.sf-trace-stage > * { position: relative; }
+.sf-trace-mark { width: min(58vw, 500px); height: auto; color: var(--text); }
+.sf-trace-mark path { fill: currentColor; fill-opacity: 1; stroke: none; }
+.sf-trace-skip { font: 10px var(--font-mono); letter-spacing: .14em; border-radius: 30px;
+  padding: 12px 21px; color: #f7f2ea; background: rgb(18 15 22 / .55);
+  border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(6px); }
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .sf-trace.is-enhanced { height: 230vh; }
+  .is-enhanced .sf-trace-stage { position: sticky; top: var(--sf-frame-inset);
+    height: calc(100svh - var(--sf-frame-inset) * 2); padding-block: clamp(40px, 6vh, 70px); }
+  .is-enhanced .sf-trace-stage::before { opacity: calc(var(--warm, 0) * .95); }
+  /* Outline draws first, then the mark fills as the scene settles. */
+  .is-enhanced .sf-trace-mark path { fill-opacity: var(--settle, 0);
+    stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+    stroke-dashoffset: calc(var(--len, 0) * (1 - var(--trace, 0))); }
+  .is-enhanced .sf-trace-mark { filter: drop-shadow(0 0 14px rgb(255 234 208 / calc(var(--trace, 0) * .3))); }
+}
+
 .sf-scroll-identity { border-top: 1px solid var(--line); }
 .sf-identity-stage { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 80px var(--sf-gutter); text-align: center; }
 .sf-identity-stage canvas { display: none; width: 100%; max-width: 1400px; height: auto; }
@@ -152,7 +217,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-editorial-lens { display: none; }
 @media(min-width:900px) and (prefers-reduced-motion:no-preference) {
   .sf-scroll-identity.is-enhanced { height: 220vh; }
-  .is-enhanced .sf-identity-stage { position: sticky; top: 0; height: 100svh; padding-block: 30px; }
+  .is-enhanced .sf-identity-stage { position: sticky; top: var(--sf-frame-inset); height: calc(100svh - var(--sf-frame-inset) * 2); padding-block: 30px; }
   .is-enhanced .sf-identity-stage canvas { display: block; max-height: 72vh; object-fit: contain; }
   .is-enhanced .sf-identity-fallback { display: none; }
 }
