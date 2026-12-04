@@ -163,7 +163,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   background: radial-gradient(118% 88% at 50% 40%, #17223f 0%, #0b1226 52%, #070b18 100%); }
 .sf-curtain-left { clip-path: inset(0 50% 0 0); animation: sf-curtain-left 2.7s var(--ease-in-out) both; }
 .sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 2.7s var(--ease-in-out) both; }
-.sf-intro-mark { width: 168px; height: 168px; color: var(--sf-intro-ink); }
+.sf-intro-mark { width: 168px; height: 168px; color: var(--sf-intro-ink); animation: sf-mark-ghost 2.7s both; }
 .sf-intro-strokes path { stroke: currentColor; stroke-linecap: butt; stroke-linejoin: miter;
   stroke-width: 1.2; stroke-dasharray: 100; stroke-dashoffset: 100;
   animation: sf-draw .8s var(--ease-out) forwards var(--d, 0s),
@@ -177,9 +177,15 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 @keyframes sf-draw { to { stroke-dashoffset: 0; } }
 @keyframes sf-weight { from { stroke-width: 1.2; } to { stroke-width: 5.5; } }
 @keyframes sf-cut { from { stroke-width: 2.3; } to { stroke-width: 10.6; } }
-@keyframes sf-curtain-left { 0%,58% { transform: none; } 94%,100% { transform: translateX(-62%); } }
-@keyframes sf-curtain-right { 0%,58% { transform: none; } 94%,100% { transform: translateX(62%); } }
-@keyframes sf-caption { 0%,36% { opacity: 0; } 52%,84% { opacity: .82; } 100% { opacity: 0; } }
+/* The reference does not part the curtain sideways: a slit opens at the centre
+   and widens, eating the mark from the middle out while the navy recedes to
+   the edges and becomes the frame surround. Each half is clipped toward its
+   own outer edge rather than translated, so the mark is consumed in place. */
+@keyframes sf-curtain-left { 0%,62% { clip-path: inset(0 50% 0 0); } 93%,100% { clip-path: inset(0 100% 0 0); } }
+@keyframes sf-curtain-right { 0%,62% { clip-path: inset(0 0 0 50%); } 93%,100% { clip-path: inset(0 0 0 100%); } }
+/* The mark ghosts out as the slit crosses it rather than vanishing. */
+@keyframes sf-mark-ghost { 0%,60% { opacity: 1; } 74%,100% { opacity: .1; } }
+@keyframes sf-caption { 0%,36% { opacity: 0; } 52%,62% { opacity: .82; } 76%,100% { opacity: 0; } }
 @keyframes sf-intro-release { to { visibility: hidden; } }
 /* Daily workspace: same identity, ordinary scrolling and compact controls. */
 .logo>.sf-mark { width: 30px; height: 24px; color: var(--text); }.rail .logo { gap: 8px; font-weight: 550; }.topbar h1 { font-size: clamp(32px,3.5vw,48px); font-weight: 450; letter-spacing: -.055em; line-height: 1.1; }.glow-button { background: var(--sf-button-bg); color: var(--sf-button-text); box-shadow: none; font-weight: 550; border-radius: 100px; }.glow-button:hover { box-shadow: 0 7px 25px rgb(var(--accent-rgb) / .14); }.flow-health-card { background: linear-gradient(115deg,rgb(var(--accent-rgb) / .075),transparent 65%),var(--surface); border-color: rgb(var(--accent-rgb) / .22); box-shadow: var(--shadow-card); }.flow-health-card h2 { font-size: 30px; font-weight: 450; letter-spacing: -.05em; }.flow-health-metrics strong { font-weight: 450; }.connection-ribbon { background: var(--surface); margin-top: 25px; border-color: var(--line); }.connection-ribbon:after { display: none; }.ambient-one { background: rgb(var(--sf-violet)); opacity: .09; }.ambient-two { background: rgb(var(--sf-cyan)); opacity: .06; }.recovery-dialog { background: var(--surface-solid); }.surface,.preferences-panel,.pulse-card,.mini-stats { box-shadow: none; }.rail nav a.active { background: rgb(var(--accent-rgb) / .09); }.now-card { background: var(--surface-solid); }.now-card:before { opacity: .2; }
@@ -191,7 +197,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 }
 @media(prefers-reduced-motion:reduce) {
   .sf-landing *, .sf-landing *::before, .sf-landing *::after { scroll-behavior: auto !important; transition: none !important; }
-  .sf-intro { animation: sf-simple-fade .18s forwards; }.sf-curtain,.sf-intro-caption { animation: none; }.sf-intro-strokes path { animation: none; stroke-dashoffset: 0; stroke-width: 5.5; }.sf-intro-cut { animation: none; stroke-width: 10.6; }.sf-intro-caption { opacity: .82; }.sf-button:hover { transform: none; }
+  .sf-intro { animation: sf-simple-fade .18s forwards; }.sf-curtain,.sf-intro-caption { animation: none; }.sf-intro-strokes path { animation: none; stroke-dashoffset: 0; stroke-width: 5.5; }.sf-intro-mark { animation: none; }.sf-intro-cut { animation: none; stroke-width: 10.6; }.sf-intro-caption { opacity: .82; }.sf-button:hover { transform: none; }
 }
 @keyframes sf-simple-fade { to { opacity: 0; visibility: hidden; } }
 
