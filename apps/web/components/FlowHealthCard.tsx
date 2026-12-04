@@ -12,6 +12,38 @@ type Props = {
   onDate: (id: string, date: string) => void; onRemove: (id: string) => void;
 };
 
+/**
+ * How the assessed window divides between work already placed and the reserve
+ * still usable, with anything that did not fit shown outside the bar rather
+ * than inside it.
+ *
+ * The window is placed + reserve, both of which the assessment reports; no
+ * total is invented. Hidden from assistive tech because the figures below
+ * state the same three numbers exactly.
+ */
+function CapacityBar({ assessment }: { assessment: NonNullable<Plan["flow_health"]> }) {
+  const unplaced = Math.max(0, assessment.unscheduled_minutes);
+  const placed = Math.max(0, assessment.required_minutes - unplaced);
+  const reserve = Math.max(0, assessment.insertable_buffer_minutes);
+  const window = placed + reserve;
+  if (window <= 0) return null;
+  const pct = (value: number) => `${((value / window) * 100).toFixed(2)}%`;
+  return <div className="flow-capacity" aria-hidden="true">
+    <div className="flow-capacity-head">
+      <span>ASSESSED WINDOW</span><span>{formatHours(window)} usable</span>
+    </div>
+    <div className="flow-capacity-track">
+      <span className={`is-placed ${assessment.status ?? ""}`} style={{ width: pct(placed) }} />
+      <span className="is-reserve" style={{ width: pct(reserve) }} />
+    </div>
+    <div className="flow-capacity-key">
+      <span><i className={`is-placed ${assessment.status ?? ""}`} />Placed {formatHours(placed)}</span>
+      <span><i className="is-reserve" />Reserve {formatHours(reserve)}</span>
+      {unplaced > 0 && <span className="is-over"><i />Will not fit {formatHours(unplaced)}</span>}
+    </div>
+  </div>;
+}
+
 export function FlowHealthCard({ plan, stale, loading, timezone, pending, tasks, onTimezone, onGenerate, onDate, onRemove, calendarWarning }: Props) {
   const [suggested, setSuggested] = useState("");
   const [zoneInput, setZoneInput] = useState(timezone ?? "");
@@ -54,6 +86,7 @@ export function FlowHealthCard({ plan, stale, loading, timezone, pending, tasks,
     {calendarWarning && <p role="status">Calendar refresh failed. This assessment uses the last successful import; new commitments may be missing.</p>}
     {assessment && <>
       <p className="flow-period">Assessed {dated(assessment.horizon_start)} – {dated(assessment.horizon_end)} · {assessment.timezone}</p>
+      <CapacityBar assessment={assessment} />
       <dl className="flow-metrics">
         <div><dt>Dated workload</dt><dd>{formatHours(assessment.required_minutes)}</dd></div>
         <div><dt>Usable reserve</dt><dd>{formatHours(assessment.insertable_buffer_minutes)}</dd></div>
