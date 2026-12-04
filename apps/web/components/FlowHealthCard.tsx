@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CapacityBar } from "./CapacityBar";
-import { formatHours } from "../lib/format";
+import { formatHours, formatInstant } from "../lib/format";
 import { healthLabel } from "../lib/health";
 import type { PendingTask, Plan, Task } from "../lib/types";
 
@@ -24,9 +24,7 @@ export function FlowHealthCard({ plan, stale, loading, timezone, pending, tasks,
   const assessment = plan?.flow_health;
   const outdated = stale || Boolean(assessment && assessment.assessment_version !== 1);
   const partial = Boolean(calendarWarning) || pending.length > 0 || assessment?.completeness === "partial";
-  const dated = (value: string) => new Intl.DateTimeFormat(undefined, {
-    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: assessment?.timezone ?? timezone ?? undefined,
-  }).format(new Date(value));
+  const dated = (value: string) => formatInstant(value, assessment?.timezone ?? timezone);
   const label = !timezone ? "Confirm timezone" : outdated ? "Needs reassessment" :
     assessment?.status ? `${partial ? "Dated work: " : ""}${healthLabel[assessment.status]}` :
     plan ? "Replan to assess capacity" : "Ready to assess";

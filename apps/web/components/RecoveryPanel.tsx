@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CapacityBar, capacityParts } from "./CapacityBar";
-import { formatHours } from "../lib/format";
+import { formatHours, formatInstant } from "../lib/format";
 import { healthLabel } from "../lib/health";
 import { planInputsKey, type PlanInputs } from "../lib/planApi";
 import { previewRecovery, revalidateRecovery, recoveryRequest, type Disruption, type RecoveryOption, type RecoveryPreview, type RecoveryRequest } from "../lib/recoveryApi";
@@ -126,7 +126,7 @@ export function RecoveryPanel({ inputs, plan, initial, calendarWarning, onClose,
         <option value="unavailable_day">I can't study that day</option><option value="unavailable_interval">I can't study during these hours</option>
         <option value="more_time">An assignment needs more time</option><option value="new_event">A new commitment appeared</option>
       </select></label>
-      {kind === "missed" && <label>Missed session<select value={missedIndex} onChange={e => setMissedIndex(e.target.value)}><option value="">Select a session</option>{plan?.sessions.map((s, i) => <option key={`${s.task_id}-${s.starts_at}`} value={i}>{s.task_title} · {new Date(s.starts_at).toLocaleString()}</option>)}</select></label>}
+      {kind === "missed" && <label>Missed session<select value={missedIndex} onChange={e => setMissedIndex(e.target.value)}><option value="">Select a session</option>{plan?.sessions.map((s, i) => <option key={`${s.task_id}-${s.starts_at}`} value={i}>{s.task_title} · {formatInstant(s.starts_at)}</option>)}</select></label>}
       {kind === "more_time" && <><label>Assignment<select value={taskId} onChange={e => setTaskId(e.target.value)}>{inputs.tasks.map(t => <option value={t.id} key={t.id}>{t.course} · {t.title}</option>)}</select></label><label>Additional remaining minutes<input type="number" min={1} max={10080} value={minutes} onChange={e => setMinutes(Number(e.target.value))} /></label></>}
       {["unavailable_day", "unavailable_interval", "new_event"].includes(kind) && <label>Date in {inputs.timezone}<input type="date" value={day} onChange={e => setDay(e.target.value)} /></label>}
       {["unavailable_interval", "new_event"].includes(kind) && <div className="field-grid"><label>From<input type="time" value={from} onChange={e => setFrom(e.target.value)} /></label><label>To<input type="time" value={to} onChange={e => setTo(e.target.value)} /></label></div>}
@@ -136,7 +136,7 @@ export function RecoveryPanel({ inputs, plan, initial, calendarWarning, onClose,
         <p>Extra daily capacity uses only your existing free time. It does not shorten sleep, meals or breaks.</p>
         {caps.map((cap, i) => <div className="recovery-cap" key={i}><label>Day<input type="date" value={cap.day} onChange={e => setCaps(c => c.map((v, j) => i === j ? { ...v, day: e.target.value } : v))} /></label><label>New cap (minutes)<input type="number" min={60} max={720} value={cap.minutes} onChange={e => setCaps(c => c.map((v, j) => i === j ? { ...v, minutes: Number(e.target.value) } : v))} /></label><button className="text-button" onClick={() => { invalidate(); setCaps(c => c.filter((_, j) => j !== i)); }}>Remove</button></div>)}
         <button className="quiet-action" onClick={() => { invalidate(); setCaps(c => [...c, { day: "", minutes: Math.min(720, Number(inputs.preferences.max_study_minutes_per_day) + 30) }]); }}>Choose a day for extra capacity</button>
-        {inputs.lockedSessions.length > 0 && <><p>Allow these specific sessions to move:</p>{inputs.lockedSessions.map((s, i) => <label className="recovery-check" key={`${s.task_id}-${s.starts_at}`}><input type="checkbox" checked={unlock.includes(i)} onChange={e => setUnlock(current => e.target.checked ? [...current, i] : current.filter(n => n !== i))} />Unlock {inputs.tasks.find(t => t.id === s.task_id)?.title ?? s.task_id} · {new Date(s.starts_at).toLocaleString()}</label>)}</>}
+        {inputs.lockedSessions.length > 0 && <><p>Allow these specific sessions to move:</p>{inputs.lockedSessions.map((s, i) => <label className="recovery-check" key={`${s.task_id}-${s.starts_at}`}><input type="checkbox" checked={unlock.includes(i)} onChange={e => setUnlock(current => e.target.checked ? [...current, i] : current.filter(n => n !== i))} />Unlock {inputs.tasks.find(t => t.id === s.task_id)?.title ?? s.task_id} · {formatInstant(s.starts_at)}</label>)}</>}
       </details>
     </fieldset>
     <button className="glow-button" disabled={busy || !inputs.timezone} onClick={() => void preview()}>{busy ? "Calculating…" : "Preview recovery options"}</button>
@@ -151,11 +151,11 @@ export function RecoveryPanel({ inputs, plan, initial, calendarWarning, onClose,
         <p>{option.explanation}</p>
         <CapacityCompare before={previewed.disrupted?.flow_health} after={option.plan.flow_health} />
         <p>{formatHours(option.plan.flow_health?.unscheduled_minutes ?? 0)} not placed · {formatHours(option.plan.flow_health?.bottleneck?.insertable_buffer_minutes ?? 0)} reserve at the limiting deadline · {option.moved_sessions} sessions moved or added</p>
-        {option.plan.flow_health?.bottleneck && <p>Limiting deadline: {new Date(option.plan.flow_health.bottleneck.deadline).toLocaleString(undefined, { timeZone: inputs.timezone ?? undefined })} ({inputs.timezone})</p>}
+        {option.plan.flow_health?.bottleneck && <p>Limiting deadline: {formatInstant(option.plan.flow_health.bottleneck.deadline, inputs.timezone)} ({inputs.timezone})</p>}
         <ul>{option.constraints.map(c => <li key={c}>{c}</li>)}</ul>
         {option.plan.flow_health?.limitations.map(c => <p key={c}>{c}</p>)}
         {option.plan.unscheduled.length > 0 && <details><summary>What still doesn't fit</summary><ul>{option.plan.unscheduled.map(t => <li key={t.task_id}>{t.task_title}: {formatHours(t.remaining_minutes)} unplaced. {t.reason}</li>)}</ul></details>}
-        <details><summary>Review session times</summary><ul>{option.plan.sessions.map(s => <li key={`${s.task_id}-${s.starts_at}`}>{s.task_title} · {new Date(s.starts_at).toLocaleString()} · {s.minutes} minutes{s.locked ? " · locked" : ""}</li>)}</ul><small>Session times use your device timezone.</small></details>
+        <details><summary>Review session times</summary><ul>{option.plan.sessions.map(s => <li key={`${s.task_id}-${s.starts_at}`}>{s.task_title} · {formatInstant(s.starts_at)} · {s.minutes} minutes{s.locked ? " · locked" : ""}</li>)}</ul><small>Session times use your device timezone.</small></details>
         <button className="glow-button" disabled={busy} onClick={() => void apply(option)}>Apply this option</button>
       </article>)}
     </section>}

@@ -40,6 +40,23 @@ export function formatHours(minutes: number): string {
   return rest ? `${hours}h ${rest}m` : `${hours}h`;
 }
 
+/**
+ * The house spelling of an absolute instant: "Mon, Dec 8 · 12:00 PM".
+ *
+ * Everything that prints a deadline or a session time goes through here, so the
+ * planner never shows one moment two ways on the same screen. Pass the
+ * workspace timezone wherever the value is a fixed instant rather than a wall
+ * time the student typed.
+ */
+export function formatInstant(value: Date | string, timezone?: string | null): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return "";
+  const zone = timezone ? { timeZone: timezone } : {};
+  const day = new Intl.DateTimeFormat([], { weekday: "short", month: "short", day: "numeric", ...zone }).format(date);
+  const time = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit", ...zone }).format(date);
+  return `${day} · ${time}`;
+}
+
 export function formatClock(value: Date | string): string {
   const date = typeof value === "string" ? new Date(value) : value;
   return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });

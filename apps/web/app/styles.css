@@ -843,3 +843,13 @@ nav a:hover svg{transform:scale(1.12) rotate(-4deg)}
 .flow-capacity.is-compact .flow-capacity-track{height:9px;border-radius:5px}
 .flow-capacity.is-compact .flow-capacity-key{font-size:10px;gap:4px 14px}
 .flow-capacity.is-compact .flow-capacity-key i{width:8px;height:8px}
+
+/* Native selects carry the OS chevron, which reads as unstyled next to the
+   rest of the planner. Draw our own and keep the control's focus ring. */
+.recovery-panel select{
+  appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:34px;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%238d8a96' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.6 6 6.4l5-4.8'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;background-size:11px 7px}
+.recovery-panel select:hover{border-color:var(--line-strong,var(--line))}
+.recovery-panel input:focus-visible,.recovery-panel select:focus-visible{
+  outline:2px solid rgb(var(--accent-rgb) / .7);outline-offset:1px;border-color:transparent}

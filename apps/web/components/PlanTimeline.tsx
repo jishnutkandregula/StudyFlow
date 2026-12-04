@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { dayLabel, formatClock, formatHours, plural, toDateKey } from "../lib/format";
+import { dayLabel, formatClock, formatHours, formatInstant, plural, toDateKey } from "../lib/format";
 import { healthLabel, healthTrend } from "../lib/health";
 import type { Plan, PlanChange, Session } from "../lib/types";
 import { Icon } from "./Icon";
@@ -97,7 +97,7 @@ export function PlanTimeline(props: Props) {
 
       {plan && now && props.onMissed && plan.sessions.some(s => new Date(s.ends_at) <= now) && <details className="missed-sessions"><summary>Past sessions still need a check-in</summary>
         <p>Time passing does not mark work done. Log finished work or review recovery.</p>
-        {plan.sessions.filter(s => new Date(s.ends_at) <= now).map(s => <div key={`${s.task_id}-${s.starts_at}`}><strong>{s.task_title}</strong><span> · {new Date(s.starts_at).toLocaleString()}</span><button className="text-button" disabled={loading} onClick={() => props.onDone(s)}>Mark done</button><button className="text-button" disabled={loading} onClick={() => props.onMissed?.(s)}>I missed this session</button></div>)}
+        {plan.sessions.filter(s => new Date(s.ends_at) <= now).map(s => <div key={`${s.task_id}-${s.starts_at}`}><strong>{s.task_title}</strong><span> · {formatInstant(s.starts_at)}</span><button className="text-button" disabled={loading} onClick={() => props.onDone(s)}>Mark done</button><button className="text-button" disabled={loading} onClick={() => props.onMissed?.(s)}>I missed this session</button></div>)}
       </details>}
       {!plan ? (
         <div className="empty-state">
