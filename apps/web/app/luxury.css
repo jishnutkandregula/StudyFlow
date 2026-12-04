@@ -292,3 +292,45 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-motion-toggle { position: absolute; bottom: 8px; border: 0; background: transparent; color: var(--text-3); font: inherit; font-size: 10px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 .sf-motion-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .sf-sculpt-sweep { animation: none; opacity: 0; } .sf-motion-toggle { display: none; } .sf-sculpt { transition: none; } }
+
+/* Foundations diagrams. Each shows the behaviour its column describes, using
+   the same block vocabulary as the sample week so the page reads as one system. */
+/* Equal height across the three columns so the headings beneath them line up;
+   the shorter panel distributes its content rather than leaving a gap. */
+.sf-found-art { margin-top: 26px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); padding: 13px; display: flex; flex-direction: column; gap: 11px;
+  min-height: 208px; justify-content: space-between; }
+.sf-found-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline;
+  font: 9px var(--font-mono); letter-spacing: .1em; color: var(--text-3); }
+.sf-found-rows { display: flex; flex-direction: column; gap: 5px; }
+.sf-found-rows li { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--surface-solid); font-size: 10px; color: var(--text-3); }
+.sf-found-rows li i { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--line); flex: 0 0 auto; }
+.sf-found-rows li.is-on { color: var(--text-2); border-color: rgb(var(--accent-rgb) / .24);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-solid)); }
+.sf-found-rows li.is-on i { border-color: transparent; background: var(--accent);
+  background-image: linear-gradient(transparent, transparent); position: relative; }
+.sf-found-rows li.is-on i::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 8px; color: var(--accent-contrast, #0b0b10); }
+.sf-found-rows li strong { font-weight: 500; }
+.sf-found-rows li span { color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-found-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; }
+.sf-found-bar i { display: block; }
+.sf-found-bar .p-a { flex: 44; background: rgb(var(--accent-rgb) / .85); }
+.sf-found-bar .p-b { flex: 34; background: rgb(var(--info-rgb) / .7); }
+.sf-found-bar .p-c { flex: 22; background: rgb(var(--good-rgb) / .6); }
+.sf-found-key { display: flex; flex-direction: column; gap: 6px; font-size: 10px; color: var(--text-2); }
+.sf-found-key li { display: flex; align-items: center; gap: 8px; }
+.sf-found-key i { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 auto; }
+.sf-found-key .p-a { background: rgb(var(--accent-rgb) / .85); }
+.sf-found-key .p-b { background: rgb(var(--info-rgb) / .7); }
+.sf-found-key .p-c { background: rgb(var(--good-rgb) / .6); }
+.sf-found-day { display: flex; flex-direction: column; gap: 5px; }
+.sf-found-block { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px;
+  display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 10px; }
+.sf-found-block strong { font-weight: 500; }
+.sf-found-block span { font-size: 9px; color: var(--text-3); }
+.sf-found-block.is-sess { color: var(--accent-text); border-color: rgb(var(--accent-rgb) / .22);
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface-solid)); }
+.sf-found-block.is-busy { color: var(--text-2);
+  background: repeating-linear-gradient(135deg, var(--surface-solid), var(--surface-solid) 5px, var(--surface-hover) 5px, var(--surface-hover) 6px); }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ScrollIdentity, EditorialReveal } from "../components/landing/ScrollIdentity";
 import { BrandMark } from "../components/BrandMark";
+import { ImportArt, EstimateArt, ProtectArt } from "../components/landing/FoundationArt";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { HeroDemo } from "../components/landing/HeroDemo";
 import { HeroMotion } from "../components/landing/HeroMotion";
@@ -25,9 +26,9 @@ export default function Home() {
     <FlowStory />
     <section className="sf-sample-section" id="sample"><div className="sf-section-label"><span>02 / SEE THE TRADEOFF</span><Link href="/app?sample=1">Open the sample workspace ↗</Link></div><div className="sf-section-heading"><h2>A lost evening.<br />An informed next move.</h2><p>Follow one fictional week through a disruption and a computed recovery option. Making room may mean changing a limit. It doesn’t mean the pressure disappears.</p></div><HeroDemo /></section>
     <section className="sf-foundations"><div className="sf-section-label"><span>03 / GROUNDED IN YOUR REAL WEEK</span></div><h2>Less guesswork.<br />More understanding.</h2><div className="sf-feature-grid">
-      <article><span className="sf-feature-number">01</span><h3>Your work, reviewed.</h3><p>Connect your Canvas calendar feed or personal token. Choose courses and review every assignment before importing.</p><span className="sf-feature-detail">You decide what enters your plan.</span></article>
-      <article><span className="sf-feature-number">02</span><h3>Estimates with reasons.</h3><p>Assignment type, stated word counts, pages and problems inform the time estimate. Logged work helps calibrate your pace.</p><span className="sf-feature-detail">Every number has an explanation.</span></article>
-      <article><span className="sf-feature-number">03</span><h3>A life outside studying.</h3><p>Google Calendar commitments and Canvas class meetings protect busy time. Set your rhythm, breaks and daily study limits.</p><span className="sf-feature-detail">Your commitments belong in the picture.</span></article>
+      <article><span className="sf-feature-number">01</span><ImportArt /><h3>Your work, reviewed.</h3><p>Connect your Canvas calendar feed or personal token. Choose courses and review every assignment before importing.</p><span className="sf-feature-detail">You decide what enters your plan.</span></article>
+      <article><span className="sf-feature-number">02</span><EstimateArt /><h3>Estimates with reasons.</h3><p>Assignment type, stated word counts, pages and problems inform the time estimate. Logged work helps calibrate your pace.</p><span className="sf-feature-detail">Every number has an explanation.</span></article>
+      <article><span className="sf-feature-number">03</span><ProtectArt /><h3>A life outside studying.</h3><p>Google Calendar commitments and Canvas class meetings protect busy time. Set your rhythm, breaks and daily study limits.</p><span className="sf-feature-detail">Your commitments belong in the picture.</span></article>
     </div></section>
     <section className="sf-privacy"><div><span className="sf-overline">PRIVATE BY DESIGN</span><h2>Your week.<br />Your boundaries.</h2><Link href="/privacy" className="sf-text-button">Read the privacy details ↗</Link></div><ul><li><span>01</span><p>Canvas and Google Calendar access stays read-only.</p></li><li><span>02</span><p>Calendar event titles stay in your browser. The planner receives busy times.</p></li><li><span>03</span><p>Canvas credentials are encrypted at rest. Delete your saved data in one click.</p></li></ul></section>
     <section className="sf-closing"><BrandMark /><span className="sf-overline">START WITH WHAT’S POSSIBLE</span><h2>Make room<br />for your next move.</h2><div className="sf-hero-actions"><Link className="sf-button" href="/app">Open StudyFlow ↗</Link><Link className="sf-text-button" href="/app?sample=1">Try the sample week</Link></div></section>
