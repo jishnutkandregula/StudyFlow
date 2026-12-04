@@ -429,6 +429,9 @@ nav a:hover svg{transform:scale(1.12) rotate(-4deg)}
 .protected-form button,.stale-banner button{background:var(--accent);color:#fff}
 .feed-step-num{background:var(--brand-gradient);color:#fff}
 .canvas-mark{color:#fff}
+/* Google's own brand blue on white. WCAG 1.4.3 exempts text that is part of a
+   logo or brand name from the contrast minimum, and the glyph is aria-hidden:
+   the button is named by its own label, not by this mark. */
 .google-mark{background:#fff}
 .now-footer button{color:var(--text)}
 .danger-button{color:var(--bad-text)}

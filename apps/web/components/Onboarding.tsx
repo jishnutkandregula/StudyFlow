@@ -249,7 +249,7 @@ export function Onboarding({
                 </div>
               ) : (
                 <button type="button" className="onboard-connect" onClick={onConnectCalendar} disabled={calendarImporting}>
-                  <span className="google-mark">G</span>
+                  <span className="google-mark" aria-hidden="true">G</span>
                   <div><strong>{calendarImporting ? "Connecting…" : "Connect Google Calendar"}</strong><small>Read-only · busy times only</small></div>
                   <Icon name="arrow" />
                 </button>

@@ -47,7 +47,7 @@ export function ConnectionRibbon(props: Props) {
           disabled={calendarImporting}
           aria-busy={calendarImporting}
         >
-          <span className="google-mark">G</span>
+          <span className="google-mark" aria-hidden="true">G</span>
           <div>
             <strong>{calendar ? "Google Calendar" : "Connect Google Calendar"}</strong>
             <small suppressHydrationWarning>{calendarDetail}</small>
