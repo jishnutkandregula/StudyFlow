@@ -835,3 +835,11 @@ nav a:hover svg{transform:scale(1.12) rotate(-4deg)}
 .flow-capacity-key i.is-placed.at_risk,.flow-capacity-key i.is-placed.overloaded{background:rgb(var(--bad-rgb) / .78)}
 .flow-capacity-key .is-over{color:var(--bad-text)}
 .flow-capacity-key .is-over i{background:transparent;border:1px dashed rgb(var(--bad-rgb) / .7)}
+
+/* Before/after comparison inside a recovery option. Both bars are drawn on one
+   scale by CapacityCompare, so an option that changes nothing looks unchanged. */
+.recovery-compare{display:flex;flex-direction:column;gap:14px;margin:16px 0}
+.flow-capacity.is-compact{margin:0;gap:6px}
+.flow-capacity.is-compact .flow-capacity-track{height:9px;border-radius:5px}
+.flow-capacity.is-compact .flow-capacity-key{font-size:10px;gap:4px 14px}
+.flow-capacity.is-compact .flow-capacity-key i{width:8px;height:8px}

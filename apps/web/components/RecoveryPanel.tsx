@@ -1,17 +1,36 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CapacityBar, capacityParts } from "./CapacityBar";
 import { formatHours } from "../lib/format";
 import { healthLabel } from "../lib/health";
 import { planInputsKey, type PlanInputs } from "../lib/planApi";
 import { previewRecovery, revalidateRecovery, recoveryRequest, type Disruption, type RecoveryOption, type RecoveryPreview, type RecoveryRequest } from "../lib/recoveryApi";
-import type { Plan } from "../lib/types";
+import type { FlowHealth, Plan } from "../lib/types";
 
 type Props = { inputs: PlanInputs; plan: Plan | null; initial: Disruption; calendarWarning: boolean; onClose: () => void; onApply: (option: RecoveryOption) => void };
 const status = (plan: Plan | null) => {
   const h = plan?.flow_health;
   return h?.status ? `${h.completeness === "partial" ? "Dated work: " : ""}${healthLabel[h.status]}` : "Not assessed";
 };
+
+/**
+ * Flow Health before and after an option, as two bars on one scale.
+ *
+ * Both are drawn against the larger of the two windows. Letting each fill its
+ * own track would render a shrunken window identically to the one it replaced,
+ * which is the opposite of what this comparison is for — and when an option
+ * changes nothing, the two bars should look the same.
+ */
+function CapacityCompare({ before, after }: { before?: FlowHealth | null; after?: FlowHealth | null }) {
+  if (!before || !after) return null;
+  const scale = Math.max(capacityParts(before).window, capacityParts(after).window);
+  if (scale <= 0) return null;
+  return <div className="recovery-compare">
+    <CapacityBar assessment={before} scale={scale} compact label="NOW" />
+    <CapacityBar assessment={after} scale={scale} compact label="AFTER THIS OPTION" />
+  </div>;
+}
 
 export function RecoveryPanel({ inputs, plan, initial, calendarWarning, onClose, onApply }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -130,6 +149,7 @@ export function RecoveryPanel({ inputs, plan, initial, calendarWarning, onClose,
       {previewed.options.map(option => <article className="recovery-option" key={option.id}>
         <h3>{option.title}</h3><strong>{status(previewed.disrupted)} → {status(option.plan)}</strong>
         <p>{option.explanation}</p>
+        <CapacityCompare before={previewed.disrupted?.flow_health} after={option.plan.flow_health} />
         <p>{formatHours(option.plan.flow_health?.unscheduled_minutes ?? 0)} not placed · {formatHours(option.plan.flow_health?.bottleneck?.insertable_buffer_minutes ?? 0)} reserve at the limiting deadline · {option.moved_sessions} sessions moved or added</p>
         {option.plan.flow_health?.bottleneck && <p>Limiting deadline: {new Date(option.plan.flow_health.bottleneck.deadline).toLocaleString(undefined, { timeZone: inputs.timezone ?? undefined })} ({inputs.timezone})</p>}
         <ul>{option.constraints.map(c => <li key={c}>{c}</li>)}</ul>
