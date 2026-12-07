@@ -298,10 +298,8 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 @keyframes sf-sweep { from { transform: translateX(-34%); } to { transform: translateX(34%); } }
 .sf-sculpt-art.is-still .sf-sculpt-sweep { animation: none; opacity: 0; }
 .sf-sculpt-art.is-still .sf-sculpt { transition: none; }
-.sf-sculpt-art .sf-art-caption { bottom: 34px; }
-.sf-motion-toggle { position: absolute; bottom: 8px; border: 0; background: transparent; color: var(--text-3); font: inherit; font-size: 10px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-.sf-motion-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) { .sf-sculpt-sweep { animation: none; opacity: 0; } .sf-motion-toggle { display: none; } .sf-sculpt { transition: none; } }
+.sf-sculpt-art .sf-art-caption { bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { .sf-sculpt-sweep { animation: none; opacity: 0; } .sf-sculpt { transition: none; } }
 
 /* Foundations diagrams. Each shows the behaviour its column describes, using
    the same block vocabulary as the sample week so the page reads as one system. */

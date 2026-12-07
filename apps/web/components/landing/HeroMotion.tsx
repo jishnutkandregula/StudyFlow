@@ -24,11 +24,13 @@ function depthTone(i: number) {
  * The body is the mark repeated along an offset vector to extrude it, with a
  * cool edge above-left and a warm edge below-right peeking out from under the
  * face. All decorative: it carries no product information, and the light sweep
- * and parallax both stop under reduced motion.
+ * and parallax both stop under reduced motion. The light pass carries no
+ * information and sits far below the contrast at which motion registers, so
+ * it needs no manual pause; the parallax only moves in response to the
+ * pointer, so it never animates on its own.
  */
 export function HeroMotion() {
   const art = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
   const [still, setStill] = useState(false);
   const uid = useId().replace(/:/g, "");
   const cut = `sf-sc-cut-${uid}`, mark = `sf-sc-mark-${uid}`, face = `sf-sc-face-${uid}`;
@@ -72,7 +74,7 @@ export function HeroMotion() {
     <path d={SF_F_MID} />
   </>;
 
-  return <div className={`sf-hero-art sf-sculpt-art${paused || still ? " is-still" : ""}`} ref={art}>
+  return <div className={`sf-hero-art sf-sculpt-art${still ? " is-still" : ""}`} ref={art}>
     <div className="sf-sculpt-stage" aria-hidden="true">
       <span className="sf-sculpt-glow" />
       <svg className="sf-sculpt" viewBox={SCULPT_VIEWBOX} fill="none"
@@ -104,8 +106,5 @@ export function HeroMotion() {
       <span className="sf-sculpt-sweep" />
     </div>
     <span className="sf-art-caption">A LITTLE STRUCTURE. ROOM TO BREATHE.</span>
-    {!still && <button className="sf-motion-toggle" onClick={() => setPaused(v => !v)} aria-pressed={paused}>
-      {paused ? "Play ambient motion" : "Pause ambient motion"}
-    </button>}
   </div>;
 }
