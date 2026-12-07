@@ -161,31 +161,51 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; animation: sf-intro-release 2.9s step-end forwards; }
 .sf-curtain { position: absolute; inset: 0; display: grid; place-items: center;
   background: radial-gradient(118% 88% at 50% 40%, #17223f 0%, #0b1226 52%, #070b18 100%); }
-.sf-curtain-left { clip-path: inset(0 50% 0 0); animation: sf-curtain-left 2.7s var(--ease-in-out) both; }
-.sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 2.7s var(--ease-in-out) both; }
-.sf-intro-mark { width: 168px; height: 168px; color: var(--sf-intro-ink); animation: sf-mark-ghost 2.7s both; }
-.sf-intro-strokes path { stroke: currentColor; stroke-linecap: butt; stroke-linejoin: miter;
-  stroke-width: 1.2; stroke-dasharray: 100; stroke-dashoffset: 100;
-  animation: sf-draw .8s var(--ease-out) forwards var(--d, 0s),
-             sf-weight .6s var(--ease-out) forwards calc(var(--d, 0s) + .62s); }
-.sf-intro-cut { stroke-width: 2.3; animation: sf-cut .6s var(--ease-out) forwards .62s; }
-.sf-intro-caption { position: absolute; top: calc(50% + 122px); width: 100%; text-align: center;
-  font: 11px var(--font-mono); letter-spacing: .38em; color: var(--sf-intro-ink); animation: sf-caption 2.7s both; }
+.sf-curtain-left { clip-path: inset(0 50% 0 0); animation: sf-curtain-left 2.9s var(--ease-in-out) both; }
+.sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 2.9s var(--ease-in-out) both; }
+/* Two stacked copies of the mark. The hairline contour rises first, then the
+   full-weight letterform rises through it — the reference fills its monogram
+   on a horizontal line travelling upward, so both layers share one wipe shape
+   and differ only in stroke weight and start time. */
+.sf-intro-mark { position: relative; width: 188px; height: 188px; color: var(--sf-intro-ink);
+  animation: sf-mark-hold 2.9s both; }
+.sf-intro-layer { position: absolute; inset: 0; }
+.sf-intro-layer svg { width: 100%; height: 100%; }
+.sf-intro-layer path { fill: none; stroke: currentColor; stroke-linecap: butt; stroke-linejoin: miter; }
+.sf-intro-layer mask path { stroke: #000; }
+.sf-intro-layer mask rect { stroke: none; }
+.sf-intro-hair { animation: sf-rise .62s cubic-bezier(.3,0,.25,1) both .2s; }
+.sf-intro-solid { animation: sf-rise .38s cubic-bezier(.32,0,.3,1) both .76s; }
+/* Light finds the seam before the halves part. */
+.sf-intro-seam { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -.5px;
+  background: linear-gradient(to bottom, transparent, #fff 14%, #fff 86%, transparent);
+  box-shadow: 0 0 20px 2px rgb(255 255 255 / .5); opacity: 0; animation: sf-seam 2.9s both; }
+.sf-intro-caption { position: absolute; top: calc(50% + 126px); width: 100%; text-align: center;
+  font: 11px var(--font-mono); letter-spacing: .38em; color: var(--sf-intro-ink); animation: sf-caption 2.9s both; }
+.sf-intro-credit { position: absolute; bottom: 52px; width: 100%; text-align: center;
+  font: 9px var(--font-mono); letter-spacing: .34em; color: var(--sf-intro-ink); animation: sf-credit 2.9s both; }
 .sf-intro-skip { position: absolute; right: 28px; bottom: 28px; pointer-events: auto;
   border: 1px solid rgb(255 255 255 / .22); border-radius: 30px; padding: 12px 18px;
   background: rgb(10 16 34 / .6); color: var(--sf-intro-ink); font-size: 12px; backdrop-filter: blur(6px); }
-@keyframes sf-draw { to { stroke-dashoffset: 0; } }
-@keyframes sf-weight { from { stroke-width: 1.2; } to { stroke-width: 5.5; } }
-@keyframes sf-cut { from { stroke-width: 2.3; } to { stroke-width: 10.6; } }
+/* inset(100% …) clips the box away entirely; easing to 0 uncovers it bottom-up. */
+@keyframes sf-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 /* The reference does not part the curtain sideways: a slit opens at the centre
    and widens, eating the mark from the middle out while the navy recedes to
    the edges and becomes the frame surround. Each half is clipped toward its
    own outer edge rather than translated, so the mark is consumed in place. */
-@keyframes sf-curtain-left { 0%,62% { clip-path: inset(0 50% 0 0); } 93%,100% { clip-path: inset(0 100% 0 0); } }
-@keyframes sf-curtain-right { 0%,62% { clip-path: inset(0 0 0 50%); } 93%,100% { clip-path: inset(0 0 0 100%); } }
-/* The mark ghosts out as the slit crosses it rather than vanishing. */
-@keyframes sf-mark-ghost { 0%,60% { opacity: 1; } 74%,100% { opacity: .1; } }
-@keyframes sf-caption { 0%,36% { opacity: 0; } 52%,62% { opacity: .82; } 76%,100% { opacity: 0; } }
+@keyframes sf-curtain-left { 0%,72% { clip-path: inset(0 50% 0 0); } 90%,100% { clip-path: inset(0 100% 0 0); } }
+@keyframes sf-curtain-right { 0%,72% { clip-path: inset(0 0 0 50%); } 90%,100% { clip-path: inset(0 0 0 100%); } }
+/* The finished mark breathes through the hold, then ghosts as the slit crosses
+   it rather than vanishing. */
+@keyframes sf-mark-hold {
+  0%,40% { transform: scale(1); opacity: 1; }
+  70% { transform: scale(1.035); opacity: 1; }
+  80% { opacity: .3; }
+  100% { transform: scale(1.07); opacity: 0; }
+}
+@keyframes sf-seam { 0%,69% { opacity: 0; } 72%,74% { opacity: 1; } 79%,100% { opacity: 0; } }
+@keyframes sf-caption { 0%,30% { opacity: 0; } 44%,70% { opacity: .82; } 80%,100% { opacity: 0; } }
+@keyframes sf-credit { 0%,38% { opacity: 0; } 50%,70% { opacity: .4; } 80%,100% { opacity: 0; } }
 @keyframes sf-intro-release { to { visibility: hidden; } }
 /* Daily workspace: same identity, ordinary scrolling and compact controls. */
 .logo>.sf-mark { width: 30px; height: 24px; color: var(--text); }.rail .logo { gap: 8px; font-weight: 550; }.topbar h1 { font-size: clamp(32px,3.5vw,48px); font-weight: 450; letter-spacing: -.055em; line-height: 1.1; }.glow-button { background: var(--sf-button-bg); color: var(--sf-button-text); box-shadow: none; font-weight: 550; border-radius: 100px; }.glow-button:hover { box-shadow: 0 7px 25px rgb(var(--accent-rgb) / .14); }.flow-health-card { background: linear-gradient(115deg,rgb(var(--accent-rgb) / .075),transparent 65%),var(--surface); border-color: rgb(var(--accent-rgb) / .22); box-shadow: var(--shadow-card); }.flow-health-card h2 { font-size: 30px; font-weight: 450; letter-spacing: -.05em; }.flow-health-metrics strong { font-weight: 450; }.connection-ribbon { background: var(--surface); margin-top: 25px; border-color: var(--line); }.connection-ribbon:after { display: none; }.ambient-one { background: rgb(var(--sf-violet)); opacity: .09; }.ambient-two { background: rgb(var(--sf-cyan)); opacity: .06; }.recovery-dialog { background: var(--surface-solid); }.surface,.preferences-panel,.pulse-card,.mini-stats { box-shadow: none; }.rail nav a.active { background: rgb(var(--accent-rgb) / .09); }.now-card { background: var(--surface-solid); }.now-card:before { opacity: .2; }
@@ -197,20 +217,21 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 }
 @media(prefers-reduced-motion:reduce) {
   .sf-landing *, .sf-landing *::before, .sf-landing *::after { scroll-behavior: auto !important; transition: none !important; }
-  .sf-intro { animation: sf-simple-fade .18s forwards; }.sf-curtain,.sf-intro-caption { animation: none; }.sf-intro-strokes path { animation: none; stroke-dashoffset: 0; stroke-width: 5.5; }.sf-intro-mark { animation: none; }.sf-intro-cut { animation: none; stroke-width: 10.6; }.sf-intro-caption { opacity: .82; }.sf-button:hover { transform: none; }
+  .sf-intro { animation: sf-simple-fade .18s forwards; }.sf-curtain,.sf-intro-caption,.sf-intro-credit,.sf-intro-mark { animation: none; }.sf-intro-layer { animation: none; clip-path: none; }.sf-intro-hair { opacity: 0; }.sf-intro-seam { display: none; }.sf-intro-caption { opacity: .82; }.sf-intro-credit { opacity: .4; }.sf-button:hover { transform: none; }
 }
 @keyframes sf-simple-fade { to { opacity: 0; visibility: hidden; } }
 
 /* Scroll particles settle into the wordmark; small screens retain ordinary flow. */
-/* Line-to-logo scene. Base styles render a short static panel with the mark
-   already drawn; only the enhanced branch adds height, stickiness and motion. */
+/* Flight scene. Base styles render a short static panel with the mark already
+   drawn; only the enhanced branch adds height, stickiness, sky and motion. */
 .sf-trace { position: relative; border-top: 1px solid var(--line); }
 .sf-trace-stage { position: relative; overflow: hidden; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: clamp(26px, 4vh, 44px);
   padding: clamp(58px, 7vw, 96px) var(--sf-gutter); text-align: center; }
-.sf-trace-stage::before { content: ""; position: absolute; inset: 0; opacity: 0;
-  background: linear-gradient(168deg, #3a2e47 0%, #7c5560 40%, #bf834e 76%, #e2a86c 100%); }
-.sf-trace-stage > * { position: relative; }
+.sf-trace-stage > .sf-overline, .sf-trace-stage > .sf-trace-mark, .sf-trace-stage > .sf-trace-skip {
+  position: relative; z-index: 1; }
+/* Sky, guide and comet exist only for the enhanced scene. */
+.sf-sky, .sf-flight, .sf-comet, .sf-trace-close { display: none; }
 /* Static panel keeps the mark modest so the whole panel fits a viewport; the
    enhanced scene scales it up once it has a sticky stage to live in. */
 .sf-trace-mark { width: min(40vw, 290px); height: auto; color: var(--text); }
@@ -221,18 +242,60 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   padding: 12px 21px; color: #f7f2ea; background: rgb(18 15 22 / .55);
   border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(6px); }
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .sf-trace.is-enhanced { height: 230vh; }
+  .sf-trace.is-enhanced { height: 340vh; }
   .is-enhanced .sf-trace-stage { position: sticky; top: var(--sf-frame-inset);
     height: calc(100svh - var(--sf-frame-inset) * 2); padding-block: clamp(40px, 6vh, 70px); }
-  .is-enhanced .sf-trace-stage::before { opacity: calc(var(--warm, 0) * .95); }
+  /* The page becomes sky over the first tenth, then five colour fields hand
+     over to one another as the comet crosses them. Each field owns a window
+     either side of its centre, so only one or two are ever painted. */
+  .is-enhanced .sf-sky { display: block; position: absolute; inset: 0; opacity: var(--lift, 0); }
+  .is-enhanced .sf-sky i { position: absolute; inset: 0; }
+  .sf-sky-0 { opacity: var(--k0, 0); background: linear-gradient(168deg, #0a1020 0%, #111b33 60%, #0c1324 100%); }
+  .sf-sky-1 { opacity: var(--k1, 0); background: linear-gradient(168deg, #201a3a 0%, #3d2b55 45%, #6a4668 100%); }
+  .sf-sky-2 { opacity: var(--k2, 0); background: linear-gradient(168deg, #4a2b44 0%, #8d4a52 48%, #c9705c 100%); }
+  .sf-sky-3 { opacity: var(--k3, 0); background: linear-gradient(170deg, #05070f 0%, #0b1226 55%, #101a33 100%); }
+  .sf-sky-4 { opacity: var(--k4, 0); background: linear-gradient(168deg, #3a2e47 0%, #7c5560 40%, #bf834e 76%, #e2a86c 100%); }
+  /* Stars belong to the deep field, so they ride its own opacity. */
+  .sf-stars { position: absolute; inset: 0; opacity: calc(var(--k3, 0) * .85);
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 27% 68%, #fff, transparent),
+      radial-gradient(1.6px 1.6px at 41% 14%, #fff, transparent), radial-gradient(1px 1px at 55% 47%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 63% 81%, #fff, transparent), radial-gradient(1.5px 1.5px at 74% 31%, #fff, transparent),
+      radial-gradient(1px 1px at 86% 62%, #fff, transparent), radial-gradient(1.3px 1.3px at 93% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 8% 54%, #fff, transparent), radial-gradient(1.4px 1.4px at 34% 89%, #fff, transparent),
+      radial-gradient(1px 1px at 48% 26%, #fff, transparent), radial-gradient(1.2px 1.2px at 69% 56%, #fff, transparent),
+      radial-gradient(1px 1px at 81% 88%, #fff, transparent), radial-gradient(1.5px 1.5px at 19% 41%, #fff, transparent); }
+  /* The guide carries no ink; it only tells the comet where to be. */
+  .is-enhanced .sf-flight { display: block; position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .is-enhanced .sf-trace-stage > .sf-overline { opacity: var(--label, 1); }
   /* A hairline draws the geometry first, then thickens into the mark's real
      weight as the scene settles. The weave cut tracks the stroke so the gap
      stays proportional instead of swallowing the hairline. */
-  .is-enhanced .sf-trace-mark { width: min(54vw, 440px); --w: calc(1.2 + var(--settle, 0) * 4.3);
-    filter: drop-shadow(0 0 14px rgb(255 234 208 / calc(var(--trace, 0) * .3))); }
+  .is-enhanced .sf-trace-mark { width: min(54vw, 440px); color: #f8f3ea;
+    --w: calc(1.3 + var(--settle, 0) * 4.2);
+    transform: scale(calc(1 + var(--zoom, 0) * 3.4)); opacity: calc(1 - var(--zoom, 0));
+    filter: drop-shadow(0 0 16px rgb(255 236 206 / calc(.16 + var(--settle, 0) * .3))); }
   .is-enhanced .sf-trace-mark path { stroke-width: var(--w);
-    stroke-dashoffset: calc(var(--len, 0) * (1 - var(--trace, 0))); }
+    stroke-dashoffset: calc(var(--len, 0) * (1 - var(--t, 0))); }
   .is-enhanced .sf-trace-mark mask path { stroke-width: calc(var(--w) * 1.92); stroke-dashoffset: 0; }
+  /* Comet: a glowing head with a tail trailing behind it. The wrapper is a
+     point, positioned and turned by script, so the tail lies along −X and the
+     head sits on the path itself. */
+  .is-enhanced .sf-comet { display: block; position: absolute; left: 0; top: 0; width: 0; height: 0;
+    z-index: 2; opacity: 0; will-change: transform; }
+  .sf-comet i { position: absolute; right: 0; top: 0; height: 2.6px; border-radius: 999px;
+    width: calc(200px * var(--speed, 1)); transform: translateY(-50%); filter: blur(.7px);
+    background: linear-gradient(90deg, rgb(255 246 232 / 0) 0%, rgb(255 246 232 / .45) 60%, rgb(255 253 246 / .95) 100%); }
+  .sf-comet b { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, rgb(255 246 228 / .9) 36%, rgb(255 228 184 / 0) 72%);
+    box-shadow: 0 0 28px 9px rgb(255 238 212 / .48); }
+  /* Light floods the frame as the mark is zoomed through, so the scene hands
+     off to the section below rather than cutting. */
+  .is-enhanced .sf-trace-close { display: block; position: absolute; inset: 0; z-index: 4;
+    pointer-events: none; background: var(--bg); opacity: var(--close, 0); }
+  .is-enhanced .sf-trace-stage::after { content: ""; position: absolute; inset: 0; z-index: 3;
+    pointer-events: none; opacity: calc(var(--flash, 0) * .95);
+    background: radial-gradient(62% 62% at 50% 50%, rgb(255 247 234 / .96) 0%, rgb(255 240 220 / .5) 48%, transparent 74%); }
 }
 
 .sf-scroll-identity { border-top: 1px solid var(--line); }

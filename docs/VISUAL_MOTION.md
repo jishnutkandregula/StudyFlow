@@ -272,3 +272,57 @@ QA assertions, 8 lens and fallback assertions, and 15 framing, reduced-motion
 and accessibility assertions, alongside ruff, 171 API tests, 13 web tests and
 tsc. Acceptance on the owner's own display and on a physical phone remains
 outstanding.
+
+## Reference pass, 2026-12-07 — opening and flight rebuilt from frames
+
+The owner supplied two fresh Patike recordings (6.5s and 6.2s, 120fps) plus ten
+stills. Both were sampled locally at 10 and 20fps and inspected frame by frame.
+Two things the earlier adaptation had wrong are now corrected against what the
+frames actually show rather than against a written description of them.
+
+**The opening is a wipe, not a draw.** The reference does not trace its monogram
+stroke by stroke. A horizontal line travels bottom to top, revealing the contour
+of the complete letterform (~0.45s), and a second pass on the same line fills it
+solid (~0.30s). At every intermediate frame the shape is cut cleanly on a
+horizontal, which a path trace never produces. Our intro now stacks two copies of
+the mark — a 1.1-weight hairline and the 5.5-weight solid — each clipped by its
+own rising `inset()`, the solid starting 0.56s after the hairline. The clip lives
+on a wrapping element, not the SVG group: percentage insets on a group resolve
+against its own bbox, which moves with the geometry.
+
+**Light finds the seam before the halves part.** At 5.20s a bright one-pixel
+vertical line appears at dead centre while the mark ghosts to roughly a third;
+only then does that line become the aperture, widening over ~0.5s. The seam is a
+dedicated element so it reads on a dark hero as well as the reference's near-white
+cloud plate, and it is faded out by the time the gap exceeds its own width.
+
+**The scroll half is a flight.** The second recording shows the invitation text
+fading, a comet lifting out of the scene, crossing a run of colour fields —
+lavender, orange, violet, a deep starfield, then gold — and finally tracing the
+monogram in its own wake before the view zooms through the finished mark into the
+site. `LineTrace` is rebuilt to that shape. One scroll progress value drives five
+cross-fading sky layers (triangular windows, so only one or two are ever
+painted), the comet, the per-stroke trace and the zoom. The comet's position comes
+from `getPointAtLength` on whichever path is active, converted through
+`getScreenCTM`, so it is exact in both the guide's sliced square viewBox and the
+mark's. The guide is translated once so its last point coincides with the mark's
+first, which removes the handoff jump without hand-fitting coordinates; a test
+pins that gap under 12px. The guide is authored inside the y-band `slice` leaves
+on screen at 16:9. The scene closes by flooding to light and then resolving to the
+page's own background, so the sticky release is invisible rather than a cut.
+
+The scene's label keeps the page's text colour and clears before the sky covers
+it; forcing it near-white left it invisible on the light theme's cream page for
+the first fraction of the scroll.
+
+Unchanged: nothing is pinned by script, the wheel is never intercepted, the mark
+is traced from its own vector rather than a generated asset, and below 900px or
+under reduced motion the whole scene still collapses to a short static panel with
+the mark already drawn.
+
+Verified in headless Chromium at 1440x850, 760px and 375px, in both themes: 22
+browser QA assertions, 8 lens and fallback assertions, 16 framing and
+accessibility assertions, and 29 opening-and-flight assertions covering wipe
+ordering, mask-id uniqueness, the reduced-motion and narrow collapses, and the
+guide-to-mark handoff — alongside 171 API tests, 13 web tests and tsc. Acceptance
+on the owner's own display and on a physical phone remains outstanding.

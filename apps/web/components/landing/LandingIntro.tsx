@@ -1,31 +1,42 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SF_S, SF_F_STEM, SF_F_TOP, SF_F_MID, SF_CUT_PATH, SF_VIEWBOX } from "../BrandMark";
 
 const VISIT_KEY = "sf-intro-seen";
 
 /**
- * The mark drawn rather than placed: a hairline traces each stroke, then the
- * strokes thicken into the real weight. `pathLength="100"` normalises every
- * path, so one set of keyframes drives all four and the two curtain copies stay
- * in step without measuring anything.
+ * One copy of the mark at a given weight. The reference reveals its monogram by
+ * a horizontal wipe travelling bottom to top — contour first, then the solid
+ * letterform rising through it — rather than by tracing each stroke end to end.
+ * Two of these stacked give that read: a hairline copy and a full-weight copy,
+ * each clipped by its own rising `inset()`.
+ *
+ * The clip lives on the wrapping element, not the <g>: percentage insets on an
+ * SVG group resolve against the group's own bbox, which moves as the geometry
+ * changes. A div's box is the stage, and the stage does not move.
  */
-function IntroMark({ suffix }: { suffix: string }) {
-  const cut = `sf-intro-cut-${suffix}`;
-  const delay = (d: string) => ({ "--d": d }) as CSSProperties;
-  return <svg className="sf-intro-mark" viewBox={SF_VIEWBOX} fill="none" aria-hidden="true">
-    <mask id={cut} maskUnits="userSpaceOnUse" x="7" y="4" width="95" height="95">
+function MarkCopy({ suffix, weight, cut }: { suffix: string; weight: number; cut: number }) {
+  const id = `sf-intro-cut-${suffix}`;
+  return <svg viewBox={SF_VIEWBOX} fill="none" aria-hidden="true">
+    <mask id={id} maskUnits="userSpaceOnUse" x="7" y="4" width="95" height="95">
       <rect x="7" y="4" width="95" height="95" fill="#fff" />
-      <path className="sf-intro-cut" d={SF_CUT_PATH} stroke="#000" />
+      <path d={SF_CUT_PATH} stroke="#000" strokeWidth={cut} />
     </mask>
-    <g className="sf-intro-strokes">
-      <path d={SF_S} pathLength="100" mask={`url(#${cut})`} style={delay("0s")} />
-      <path d={SF_F_STEM} pathLength="100" style={delay(".14s")} />
-      <path d={SF_F_TOP} pathLength="100" style={delay(".24s")} />
-      <path d={SF_F_MID} pathLength="100" style={delay(".32s")} />
+    <g strokeWidth={weight}>
+      <path d={SF_S} mask={`url(#${id})`} />
+      <path d={SF_F_STEM} />
+      <path d={SF_F_TOP} />
+      <path d={SF_F_MID} />
     </g>
   </svg>;
+}
+
+function IntroMark({ suffix }: { suffix: string }) {
+  return <div className="sf-intro-mark" aria-hidden="true">
+    <div className="sf-intro-layer sf-intro-hair"><MarkCopy suffix={`${suffix}h`} weight={1.1} cut={2.2} /></div>
+    <div className="sf-intro-layer sf-intro-solid"><MarkCopy suffix={`${suffix}s`} weight={5.5} cut={10.6} /></div>
+  </div>;
 }
 
 export function LandingIntro() {
@@ -47,7 +58,7 @@ export function LandingIntro() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const dismiss = () => setShow(false);
     const key = (event: KeyboardEvent) => { if (event.key === "Escape" || event.key === "Tab") dismiss(); };
-    const timer = window.setTimeout(dismiss, motion.matches ? 180 : 2700);
+    const timer = window.setTimeout(dismiss, motion.matches ? 180 : 3000);
     motion.addEventListener("change", dismiss);
     window.addEventListener("keydown", key);
     return () => { clearTimeout(timer); window.removeEventListener("keydown", key); motion.removeEventListener("change", dismiss); };
@@ -56,7 +67,11 @@ export function LandingIntro() {
   return <div className="sf-intro">
     <div className="sf-curtain sf-curtain-left" aria-hidden="true"><IntroMark suffix={`${uid}l`} /></div>
     <div className="sf-curtain sf-curtain-right" aria-hidden="true"><IntroMark suffix={`${uid}r`} /></div>
+    {/* Light finds the seam before the halves part: the reference opens on a
+        bright hairline at dead centre, then that line becomes the gap. */}
+    <div className="sf-intro-seam" aria-hidden="true" />
     <div className="sf-intro-caption" aria-hidden="true">STUDYFLOW</div>
+    <div className="sf-intro-credit" aria-hidden="true">STRUCTURE FOR A CHANGING WEEK</div>
     <button className="sf-intro-skip" onClick={() => setShow(false)}>Skip intro <span aria-hidden="true">↗</span></button>
   </div>;
 }
