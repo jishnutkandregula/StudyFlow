@@ -326,3 +326,39 @@ accessibility assertions, and 29 opening-and-flight assertions covering wipe
 ordering, mask-id uniqueness, the reduced-motion and narrow collapses, and the
 guide-to-mark handoff — alongside 171 API tests, 13 web tests and tsc. Acceptance
 on the owner's own display and on a physical phone remains outstanding.
+
+### Owner review, 2026-12-07 — three corrections
+
+**The hero light now spans the hero and fades before its edge.** The ambient
+gradient was inset to the art column and met the hero's `overflow: clip` at full
+strength, drawing a hard horizontal line across the section just under the
+buttons. It now covers the full width — warm at top left, cool and violet to the
+right — and carries a `mask-image` that takes it to nothing by 88% of its height,
+so the clip has nothing left to cut. Checked in both themes; the only lines left
+at that edge are the intended rules.
+
+**The opening is slower.** The timeline runs 3.3s instead of 2.9s. The contour
+and fill wipes keep their own absolute delays, so only the hold and the aperture
+lengthen: the aperture now opens over 0.73s rather than 0.52s.
+
+**The flight plays itself.** It was tied to scroll across 340vh, which meant
+cranking the comet frame by frame through three and a half screens. It now runs
+on its own clock for 5.2s, started by an `IntersectionObserver` once the stage is
+95% in view, and the section is 180vh. Only the closing zoom stays scroll-driven,
+from 35% of the section's travel, because that beat is the handoff to what
+follows and belongs to the reader moving on. Scrolling clear and returning
+replays it.
+
+That change exposed a real defect. The mark is four separate strokes, so the
+comet must lift between them, and a lit comet crossing the frame in one frame
+reads as a glitch. It now darkens into each lift and reignites after it. The
+window is measured in flight progress, not as a fraction of the stroke: sized as
+a fraction, the mark's short bars crossed the whole window within a single frame
+and the comet jumped at full brightness. The test records the comet every frame
+and asserts that every step over 110px — cruising is around 20 — happens while it
+is dark, and separately that the median step stays well clear of that threshold,
+so the two cannot be confused.
+
+Verified: 22 browser QA assertions, 8 lens and fallback, 16 framing and
+accessibility, and 33 opening-and-flight assertions, alongside 171 API tests, 13
+web tests and tsc.

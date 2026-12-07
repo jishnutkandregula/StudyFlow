@@ -158,17 +158,17 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 /* The overlay cannot intercept the page, even if JavaScript stops mid-intro. */
 /* Curtain intro. The mark is drawn rather than placed, then the panels part to
    reveal the framed page beneath. Everything is released by 2.9s regardless. */
-.sf-intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; animation: sf-intro-release 2.9s step-end forwards; }
+.sf-intro { position: fixed; inset: 0; z-index: 1000; pointer-events: none; animation: sf-intro-release 3.3s step-end forwards; }
 .sf-curtain { position: absolute; inset: 0; display: grid; place-items: center;
   background: radial-gradient(118% 88% at 50% 40%, #17223f 0%, #0b1226 52%, #070b18 100%); }
-.sf-curtain-left { clip-path: inset(0 50% 0 0); animation: sf-curtain-left 2.9s var(--ease-in-out) both; }
-.sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 2.9s var(--ease-in-out) both; }
+.sf-curtain-left { clip-path: inset(0 50% 0 0); animation: sf-curtain-left 3.3s var(--ease-in-out) both; }
+.sf-curtain-right { clip-path: inset(0 0 0 50%); animation: sf-curtain-right 3.3s var(--ease-in-out) both; }
 /* Two stacked copies of the mark. The hairline contour rises first, then the
    full-weight letterform rises through it — the reference fills its monogram
    on a horizontal line travelling upward, so both layers share one wipe shape
    and differ only in stroke weight and start time. */
 .sf-intro-mark { position: relative; width: 188px; height: 188px; color: var(--sf-intro-ink);
-  animation: sf-mark-hold 2.9s both; }
+  animation: sf-mark-hold 3.3s both; }
 .sf-intro-layer { position: absolute; inset: 0; }
 .sf-intro-layer svg { width: 100%; height: 100%; }
 .sf-intro-layer path { fill: none; stroke: currentColor; stroke-linecap: butt; stroke-linejoin: miter; }
@@ -179,11 +179,11 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 /* Light finds the seam before the halves part. */
 .sf-intro-seam { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -.5px;
   background: linear-gradient(to bottom, transparent, #fff 14%, #fff 86%, transparent);
-  box-shadow: 0 0 20px 2px rgb(255 255 255 / .5); opacity: 0; animation: sf-seam 2.9s both; }
+  box-shadow: 0 0 20px 2px rgb(255 255 255 / .5); opacity: 0; animation: sf-seam 3.3s both; }
 .sf-intro-caption { position: absolute; top: calc(50% + 126px); width: 100%; text-align: center;
-  font: 11px var(--font-mono); letter-spacing: .38em; color: var(--sf-intro-ink); animation: sf-caption 2.9s both; }
+  font: 11px var(--font-mono); letter-spacing: .38em; color: var(--sf-intro-ink); animation: sf-caption 3.3s both; }
 .sf-intro-credit { position: absolute; bottom: 52px; width: 100%; text-align: center;
-  font: 9px var(--font-mono); letter-spacing: .34em; color: var(--sf-intro-ink); animation: sf-credit 2.9s both; }
+  font: 9px var(--font-mono); letter-spacing: .34em; color: var(--sf-intro-ink); animation: sf-credit 3.3s both; }
 .sf-intro-skip { position: absolute; right: 28px; bottom: 28px; pointer-events: auto;
   border: 1px solid rgb(255 255 255 / .22); border-radius: 30px; padding: 12px 18px;
   background: rgb(10 16 34 / .6); color: var(--sf-intro-ink); font-size: 12px; backdrop-filter: blur(6px); }
@@ -193,8 +193,8 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
    and widens, eating the mark from the middle out while the navy recedes to
    the edges and becomes the frame surround. Each half is clipped toward its
    own outer edge rather than translated, so the mark is consumed in place. */
-@keyframes sf-curtain-left { 0%,72% { clip-path: inset(0 50% 0 0); } 90%,100% { clip-path: inset(0 100% 0 0); } }
-@keyframes sf-curtain-right { 0%,72% { clip-path: inset(0 0 0 50%); } 90%,100% { clip-path: inset(0 0 0 100%); } }
+@keyframes sf-curtain-left { 0%,70% { clip-path: inset(0 50% 0 0); } 92%,100% { clip-path: inset(0 100% 0 0); } }
+@keyframes sf-curtain-right { 0%,70% { clip-path: inset(0 0 0 50%); } 92%,100% { clip-path: inset(0 0 0 100%); } }
 /* The finished mark breathes through the hold, then ghosts as the slit crosses
    it rather than vanishing. */
 @keyframes sf-mark-hold {
@@ -203,7 +203,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   80% { opacity: .3; }
   100% { transform: scale(1.07); opacity: 0; }
 }
-@keyframes sf-seam { 0%,69% { opacity: 0; } 72%,74% { opacity: 1; } 79%,100% { opacity: 0; } }
+@keyframes sf-seam { 0%,67% { opacity: 0; } 70%,73% { opacity: 1; } 79%,100% { opacity: 0; } }
 @keyframes sf-caption { 0%,30% { opacity: 0; } 44%,70% { opacity: .82; } 80%,100% { opacity: 0; } }
 @keyframes sf-credit { 0%,38% { opacity: 0; } 50%,70% { opacity: .4; } 80%,100% { opacity: 0; } }
 @keyframes sf-intro-release { to { visibility: hidden; } }
@@ -242,7 +242,7 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   padding: 12px 21px; color: #f7f2ea; background: rgb(18 15 22 / .55);
   border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(6px); }
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .sf-trace.is-enhanced { height: 340vh; }
+  .sf-trace.is-enhanced { height: 180vh; }
   .is-enhanced .sf-trace-stage { position: sticky; top: var(--sf-frame-inset);
     height: calc(100svh - var(--sf-frame-inset) * 2); padding-block: clamp(40px, 6vh, 70px); }
   /* The page becomes sky over the first tenth, then five colour fields hand
@@ -340,11 +340,19 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
    spreads behind it across the section rather than being boxed into a panel.
    The hero clips, so the glow and the sweep can bleed past the art column. */
 .sf-hero { overflow: clip; }
-.sf-hero::before { content: ""; position: absolute; inset: -16% -8% -18% 34%; z-index: 0; pointer-events: none;
-  background: radial-gradient(40% 44% at 60% 32%, rgb(var(--sf-cyan) / .34) 0%, transparent 70%),
-    radial-gradient(46% 48% at 76% 70%, rgb(var(--sf-violet) / .38) 0%, transparent 72%),
-    radial-gradient(32% 34% at 88% 26%, rgb(var(--sf-peach) / .24) 0%, transparent 70%);
-  filter: blur(52px); }
+/* The light spans the whole hero rather than sitting in the art column, and it
+   is masked away before the bottom edge. The hero clips, so without that fade
+   the gradient met the clip at full strength and drew a hard line across the
+   section just under the buttons. */
+.sf-hero::before { content: ""; position: absolute; inset: -16% -8% -4% -8%; z-index: 0; pointer-events: none;
+  background: radial-gradient(38% 42% at 60% 30%, rgb(var(--sf-cyan) / .32) 0%, transparent 70%),
+    radial-gradient(44% 46% at 76% 66%, rgb(var(--sf-violet) / .36) 0%, transparent 72%),
+    radial-gradient(32% 34% at 88% 24%, rgb(var(--sf-peach) / .24) 0%, transparent 70%),
+    radial-gradient(40% 44% at 14% 20%, rgb(var(--sf-peach) / .13) 0%, transparent 72%),
+    radial-gradient(42% 46% at 6% 72%, rgb(var(--sf-violet) / .15) 0%, transparent 74%);
+  filter: blur(54px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 88%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 88%); }
 .sf-hero > * { position: relative; z-index: 1; }
 .sf-sculpt-stage { position: absolute; inset: 0 0 58px; display: grid; place-items: center; }
 .sf-sculpt-glow { display: none; }

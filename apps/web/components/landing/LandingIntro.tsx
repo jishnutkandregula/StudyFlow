@@ -58,7 +58,7 @@ export function LandingIntro() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const dismiss = () => setShow(false);
     const key = (event: KeyboardEvent) => { if (event.key === "Escape" || event.key === "Tab") dismiss(); };
-    const timer = window.setTimeout(dismiss, motion.matches ? 180 : 3000);
+    const timer = window.setTimeout(dismiss, motion.matches ? 180 : 3400);
     motion.addEventListener("change", dismiss);
     window.addEventListener("keydown", key);
     return () => { clearTimeout(timer); window.removeEventListener("keydown", key); motion.removeEventListener("change", dismiss); };
