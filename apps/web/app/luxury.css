@@ -61,7 +61,10 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   /* The hero sits directly under the pill rather than under a full-width bar,
      and its height accounts for the pill and both frame edges so the foot row
      stays above the fold. */
-  .sf-landing .sf-hero { padding-top: 10px; min-height: 0; height: calc(100svh - 196px); }
+  /* Aim for one framed screen, but never at the cost of cutting content: the
+     hero clips, so a fixed height sliced the art caption and the foot row in
+     half on shorter windows. min-height lets it grow when it has to. */
+  .sf-landing .sf-hero { padding-top: 10px; min-height: calc(100svh - 196px); height: auto; }
 }
 .sf-landing a { color: inherit; text-decoration: none; }
 .sf-landing :is(button,a,summary):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 5px; }

@@ -362,3 +362,12 @@ so the two cannot be confused.
 Verified: 22 browser QA assertions, 8 lens and fallback, 16 framing and
 accessibility, and 33 opening-and-flight assertions, alongside 171 API tests, 13
 web tests and tsc.
+
+**The hero's hard line was its own clip, not the gradient.** The framed branch
+pinned the hero to `height: calc(100svh - 196px)`. On a 1500x800 window that is
+604px, about 100px short of what the hero holds, and since the hero clips, the
+edge sliced straight through the art caption and hid the foot row — which read
+as a hard horizontal line under the buttons. It is now a `min-height`, so the
+hero still aims at one framed screen but grows rather than cutting content.
+Checked at 1280x720, 1440x850, 1500x800 and 1920x1080: the foot sits inside the
+hero at every one.
