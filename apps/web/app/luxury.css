@@ -273,14 +273,18 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   --sf-sc-cool: #e9eff2; --sf-sc-warm: #b98a6b; --sf-sc-floor: rgb(0 0 0 / .55); }
 :root[data-theme=light] { --sf-sc-face-a: #fdfcfe; --sf-sc-face-b: #a9a5b4; --sf-sc-face-c: #4d4a57;
   --sf-sc-cool: #eef4f7; --sf-sc-warm: #b0825f; --sf-sc-floor: rgb(60 52 72 / .3); }
-.sf-sculpt-stage { position: absolute; inset: 0 0 58px; display: grid; place-items: center;
-  overflow: hidden; border-radius: 28px; background: radial-gradient(86% 72% at 50% 38%, #1b1a24 0%, #121118 52%, #090910 100%); }
-:root[data-theme=light] .sf-sculpt-stage { background: radial-gradient(86% 72% at 50% 38%, #2b2834 0%, #1c1a24 54%, #121018 100%); }
-.sf-sculpt-glow { position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(44% 42% at 32% 28%, rgb(var(--sf-cyan) / .46) 0%, transparent 72%),
-    radial-gradient(50% 46% at 68% 74%, rgb(var(--sf-violet) / .5) 0%, transparent 74%),
-    radial-gradient(38% 34% at 76% 26%, rgb(var(--sf-peach) / .34) 0%, transparent 72%);
-  filter: blur(34px); }
+/* No card: the sculpture stands on the hero itself, and the spectral light
+   spreads behind it across the section rather than being boxed into a panel.
+   The hero clips, so the glow and the sweep can bleed past the art column. */
+.sf-hero { overflow: clip; }
+.sf-hero::before { content: ""; position: absolute; inset: -16% -8% -18% 34%; z-index: 0; pointer-events: none;
+  background: radial-gradient(40% 44% at 60% 32%, rgb(var(--sf-cyan) / .34) 0%, transparent 70%),
+    radial-gradient(46% 48% at 76% 70%, rgb(var(--sf-violet) / .38) 0%, transparent 72%),
+    radial-gradient(32% 34% at 88% 26%, rgb(var(--sf-peach) / .24) 0%, transparent 70%);
+  filter: blur(52px); }
+.sf-hero > * { position: relative; z-index: 1; }
+.sf-sculpt-stage { position: absolute; inset: 0 0 58px; display: grid; place-items: center; }
+.sf-sculpt-glow { display: none; }
 .sf-sculpt { position: relative; width: 66%; height: auto; overflow: visible;
   transform: perspective(1100px) rotateY(var(--px, -7deg)) rotateX(var(--py, 4deg));
   transition: transform .5s var(--ease-out);
