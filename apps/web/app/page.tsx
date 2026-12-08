@@ -13,6 +13,7 @@ export default function Home() {
   return <main className="sf-landing" id="top">
     <LandingIntro />
     <LandingEntry />
+    <div className="sf-ambient" aria-hidden="true" />
     <div className="sf-frame" aria-hidden="true" />
     <a href="#main-content" className="sf-skip-link">Skip to content</a>
     <header className="sf-nav"><Link href="/" className="sf-wordmark" aria-label="StudyFlow home"><BrandMark weight={8} /><span>StudyFlow</span></Link><nav aria-label="Main navigation"><a href="#how-it-works">The approach</a><a href="#sample">See it work</a></nav><div className="sf-nav-actions"><ThemeToggle /><Link href="/app" className="sf-button sf-button-small">Open planner <span aria-hidden="true">↗</span></Link></div></header>

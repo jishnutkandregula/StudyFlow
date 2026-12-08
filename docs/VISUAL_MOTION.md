@@ -410,3 +410,11 @@ Verified: 22 browser QA assertions, 8 lens and fallback, 13 framing and
 accessibility, and 39 opening-and-entry assertions covering the hold, the arming
 delay, both escapes, the release, and the comet's lifts — alongside 171 API
 tests, 13 web tests and tsc.
+
+**The ambient light is no longer the hero's.** It was painted inside the hero,
+which clips, so it stopped dead at the hero's own box at both edges: a hard line
+under the buttons, and a black band across the top behind the nav. Masking the
+bottom treated one symptom. It now lives in its own layer, `.sf-ambient`,
+spanning the nav and the hero together and fading out on its own terms. It sits
+at z-index 0 and the nav comes later in the document, so the pill still paints
+over it and stays legible; contrast checks pass unchanged in both themes.
