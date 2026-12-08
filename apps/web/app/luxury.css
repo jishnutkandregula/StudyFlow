@@ -295,9 +295,14 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-entry.is-armed .sf-entry-invite { opacity: .85; }
 .sf-entry.is-flying .sf-entry-invite { opacity: 0; }
 .sf-entry-invite span { font-size: 15px; animation: sf-nudge 2.1s ease-in-out infinite; }
+/* Held back until the curtain has gone: the curtain's own skip sits in the
+   same corner, and for the first few seconds the two were stacked on top of
+   each other. */
 .sf-entry-skip { position: absolute; right: 28px; bottom: 28px; z-index: 4;
   border: 1px solid rgb(255 255 255 / .22); border-radius: 30px; padding: 12px 18px;
-  background: rgb(10 16 34 / .55); color: #f6f3ec; font-size: 12px; backdrop-filter: blur(6px); }
+  background: rgb(10 16 34 / .55); color: #f6f3ec; font-size: 12px; backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none; transition: opacity .4s var(--ease-out); }
+.sf-entry.is-armed .sf-entry-skip { opacity: 1; pointer-events: auto; }
 /* Light floods as the mark is zoomed through, then the whole overlay clears
    to the site beneath rather than cutting to it. */
 .sf-entry-close { position: absolute; inset: 0; z-index: 5; pointer-events: none;

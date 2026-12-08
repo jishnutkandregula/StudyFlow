@@ -228,12 +228,31 @@ export function LandingEntry() {
     paint();
     const fonts = document.fonts?.ready;
     if (fonts) fonts.then(() => { measure(); paint(); }).catch(() => {});
-    // The curtain is still over this; scrolling at it should not spend the
-    // flight on a screen nobody can see yet.
-    const arm = window.setTimeout(() => {
+    // The curtain is still over this: scrolling at it should not spend the
+    // flight on a screen nobody can see yet, and this overlay's own skip
+    // control must not sit under the curtain's.
+    //
+    // Arm when the curtain actually goes, not on a matching timer. Those
+    // usually coincide, but the reader can dismiss the curtain early — and on
+    // a fixed timer that would leave the page held with no visible way out
+    // for the remainder.
+    const armNow = () => {
+      if (stage.classList.contains("is-armed")) return;
       stage.classList.add("is-armed");
       setArmed(true);
-    }, document.querySelector(".sf-intro") ? CURTAIN_MS : 60);
+    };
+    let watch = 0;
+    let arm = 0;
+    if (document.querySelector(".sf-intro")) {
+      watch = window.setInterval(() => {
+        if (document.querySelector(".sf-intro")) return;
+        clearInterval(watch); watch = 0; armNow();
+      }, 120);
+      // Backstop: the page must never stay held without a visible escape.
+      arm = window.setTimeout(() => { clearInterval(watch); watch = 0; armNow(); }, CURTAIN_MS + 600);
+    } else {
+      arm = window.setTimeout(armNow, 60);
+    }
 
     addEventListener("wheel", commit, { passive: true });
     addEventListener("touchmove", commit, { passive: true });
@@ -241,6 +260,7 @@ export function LandingEntry() {
     addEventListener("resize", measure);
     return () => {
       clearTimeout(arm);
+      clearInterval(watch);
       cancelAnimationFrame(raf);
       removeEventListener("wheel", commit);
       removeEventListener("touchmove", commit);

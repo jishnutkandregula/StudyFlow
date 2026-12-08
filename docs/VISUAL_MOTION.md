@@ -442,3 +442,19 @@ that holds the page until someone scrolls, so left to mount it swallows clicks
 aimed at the nav, and whether it has cleared by the time a test clicks is a
 race — which is what made the theme-toggle assertion fail intermittently. The
 entry's own behaviour is covered in verify3.
+
+**Two skip controls in one corner.** The curtain's "Skip intro" and the entry's
+"Skip to the site" both sit bottom-right at 28px, so for the curtain's first few
+seconds they were stacked on top of each other. The entry's is now held at
+opacity 0 with pointer-events off until the overlay arms.
+
+Arming moved with it. It had been a fixed timer matching the curtain's length;
+it now watches for the curtain actually leaving the document, with that timer
+kept only as a backstop. On a fixed timer a reader who dismissed the curtain
+early was left with the page held and no visible way out for the remainder —
+Escape still worked, but nothing on screen said so.
+
+One of the escape tests had been passing for the wrong reason: Playwright will
+click an element at opacity 0 with pointer-events none, so clicking the entry's
+skip early proved nothing about whether a reader could. It now waits for the
+control to be reachable and asserts that before pressing it.
