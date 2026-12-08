@@ -458,3 +458,39 @@ One of the escape tests had been passing for the wrong reason: Playwright will
 click an element at opacity 0 with pointer-events none, so clicking the entry's
 skip early proved nothing about whether a reader could. It now waits for the
 control to be reachable and asserts that before pressing it.
+
+### Owner review, 2026-12-08 — the planner's first screen
+
+The landing had the attention; the product behind it opened on status. A
+student arriving at the planner saw a title, a success toast, a sample notice
+and the capacity card — and "Lab 6 · Shortest paths. 50 minutes of focused
+work, protected from everything else", the thing anyone opens the planner for,
+sat around 1,100px down on both desktop and phone.
+
+The overview now leads, with the capacity read and the connection prompts after
+it. The order flips when nothing has been imported yet: with no work to show,
+connecting *is* the next move and the overview has only an empty state to offer.
+Measured with the toast cleared: the next-move card now starts at 212px of 900
+on desktop and 371px of 844 on a phone, from roughly 1,100 in both cases. A QA
+assertion pins it at both sizes.
+
+Two things around it. The sample notice was a three-line dashed amber box above
+the first thing worth reading, and is now one quiet line. And Replan was set to
+full width under 480px, which made a cream slab the loudest element on a phone,
+above any of the plan it refers to; it is an inline control there now.
+
+The ambient light stopped at the door — the landing spends real effort on it and
+the workspace read as flat black. The two existing sources were at .09 and .06;
+they are at .17 and .13, with a third warmer one low on the left, matching the
+hero's own arrangement. Still well under the blur and well behind the content;
+contrast is unchanged.
+
+Not addressed, and worth doing: Flow Health says "only 0 usable minutes remain
+before the limiting deadline" on the same card that shows "Usable reserve 3h
+25m" and "Free study time 18h 30m". All three are correct — nothing spare before
+Wednesday's deadline, 3h 25m spare across the window to Sunday — but three
+numbers that look like they contradict each other is a fast way to lose trust in
+the engine.
+
+Verified: 24 browser QA assertions, 8 lens and fallback, 13 framing and
+accessibility, 43 opening-and-entry, 171 API tests, 13 web tests, tsc.

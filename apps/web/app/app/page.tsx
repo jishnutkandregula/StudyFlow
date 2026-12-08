@@ -550,10 +550,15 @@ export default function StudyFlowApp() {
     }
   }
 
+  // Anything imported, pending or planned counts: the overview has something
+  // real to lead with in all three cases.
+  const hasWork = tasks.length > 0 || pendingTasks.length > 0 || Boolean(plan);
+
   return (
     <main className="flow-shell">
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
+      <div className="ambient ambient-three" />
       <div className="grain" />
       <Sidebar studentName={canvas?.displayName ?? null} saveStatus={saveStatus} now={now} />
 
@@ -579,13 +584,35 @@ export default function StudyFlowApp() {
           <div className="sample-banner" role="note">
             <Icon name="spark" />
             <span>
-              <strong>You’re exploring sample data.</strong> A made-up week for a CS student, so you can try planning,
-              health, and replanning. Nothing here is real.
+              <strong>Sample data.</strong> A made-up week so you can try the planner. Nothing here is real.
             </span>
             <button className="ghost-button" onClick={() => setCanvasOpen(true)}>Use my Canvas</button>
             <button className="text-button" onClick={handleClearSample}>Clear sample</button>
           </div>
         )}
+
+        {/* A student who has work opens on their next move, not on status.
+            The capacity read and the connection prompts matter, but they are
+            not what someone came here for — and before this they filled the
+            first screen while "Lab 6 · Shortest paths" sat below the fold.
+            With nothing imported yet the order flips: then connecting is the
+            next move, and the overview has only its empty state to offer. */}
+        {hasWork ? <>
+        <TodayOverview
+          now={now}
+          tasks={tasks}
+          plan={plan}
+          loading={loading}
+          courseColor={courseColor}
+          onGenerate={handleGenerate}
+          onOpenCanvas={() => setCanvasOpen(true)}
+          onAddManual={() => {
+            setShowCapture(true);
+            document.getElementById("work")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+          onLoadSample={handleLoadSample}
+          onDone={handleSessionDone}
+        />
 
         <FlowHealthCard plan={plan} stale={stale} loading={loading} timezone={timezone}
           pending={pendingTasks} tasks={tasks} calendarWarning={calendarWarning}
@@ -615,6 +642,17 @@ export default function StudyFlowApp() {
           onOpenCanvas={() => setCanvasOpen(true)}
         />
 
+        </> : <>
+        <ConnectionRibbon
+          now={now}
+          calendar={calendar}
+          calendarImporting={calendarImporting}
+          canvas={canvas}
+          canvasAssignments={canvasTasks.length}
+          onConnectCalendar={handleConnectCalendar}
+          onOpenCanvas={() => setCanvasOpen(true)}
+        />
+
         <TodayOverview
           now={now}
           tasks={tasks}
@@ -630,6 +668,26 @@ export default function StudyFlowApp() {
           onLoadSample={handleLoadSample}
           onDone={handleSessionDone}
         />
+
+        <FlowHealthCard plan={plan} stale={stale} loading={loading} timezone={timezone}
+          pending={pendingTasks} tasks={tasks} calendarWarning={calendarWarning}
+          onTimezone={zone => {
+            setTimezone(zone);
+            setTasks(current => current.map(t => t.due_at ? {...t, due_date: toLocalParts(t.due_at, zone).date, due_time: toLocalParts(t.due_at, zone).time} : t));
+          }} onGenerate={handleGenerate}
+          onDate={(id, due_date) => {
+            const item = pendingTasks.find(t => t.id === id);
+            if (!item) return;
+            setTasks(current => [...withoutSample(current), { ...item, due_date, due_time: null }]);
+            setPendingTasks(current => current.filter(t => t.id !== id));
+          }}
+          onRemove={id => {
+            const saved = pendingTasks;
+            setPendingTasks(current => current.filter(t => t.id !== id));
+            setToast({ text: "Pending assignment removed.", tone: "info", action: { label: "Undo", onClick: () => setPendingTasks(saved) } });
+          }} />
+        <button className="quiet-action recovery-open" disabled={!loaded || deleting || !timezone || (!tasks.length && !pendingTasks.length)} onClick={() => openRecovery({ kind: "replan" })}>Review recovery options</button>
+        </>}
 
         {plan?.warnings.length ? (
           <section className="warnings" aria-label="Warnings">
