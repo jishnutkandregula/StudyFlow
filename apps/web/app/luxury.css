@@ -232,7 +232,11 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
    only above 900px with motion allowed, and only once per tab. */
 .sf-entry { position: fixed; inset: 0; z-index: 900; overflow: hidden;
   display: grid; place-items: center; background: #0a1020;
-  animation: sf-entry-in .5s var(--ease-out) both; }
+  /* `backwards`, not `both`: a forwards fill keeps the final keyframe winning
+     over the declarative opacity below, and an animated value beats a
+     declaration in the cascade — the closing fade silently never ran and the
+     overlay was simply removed instead. */
+  animation: sf-entry-in .5s var(--ease-out) backwards; }
 .sf-entry > * { grid-area: 1 / 1; }
 /* Five colour fields the flight crosses. Each owns a window either side of
    its centre, so only one or two are ever painted. */
@@ -299,7 +303,12 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
 .sf-entry-close { position: absolute; inset: 0; z-index: 5; pointer-events: none;
   opacity: calc(var(--flash, 0) * .95);
   background: radial-gradient(62% 62% at 50% 50%, rgb(255 247 234 / .96) 0%, rgb(255 240 220 / .5) 48%, transparent 74%); }
-.sf-entry { opacity: calc(1 - var(--close, 0)); }
+/* The overlay drifts forward a little as it dissolves, so the site is arrived
+   at rather than revealed by a switch. Only the overlay is transformed — the
+   page beneath carries a fixed frame and a sticky nav, and a transform on an
+   ancestor of those would re-root their containing block. */
+.sf-entry { opacity: calc(1 - var(--close, 0));
+  transform: scale(calc(1 + var(--close, 0) * .09)); }
 @keyframes sf-entry-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sf-drift {
   0% { transform: translate3d(-3%, 2%, 0) scale(1); }

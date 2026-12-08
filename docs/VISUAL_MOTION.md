@@ -418,3 +418,27 @@ bottom treated one symptom. It now lives in its own layer, `.sf-ambient`,
 spanning the nav and the hero together and fading out on its own terms. It sits
 at z-index 0 and the nav comes later in the document, so the pill still paints
 over it and stays legible; contrast checks pass unchanged in both themes.
+
+**The entry did not fade into the site; it was switched off.** The overlay's
+mount animation carried `animation-fill-mode: both`, and a forwards fill keeps
+the final keyframe winning over a declarative value in the cascade — so
+`opacity: calc(1 - var(--close))` never applied and the overlay was simply
+removed when its timer ended. The closing cross-fade had been written but was
+dead code. The fill is now `backwards`.
+
+With it live, the opening was re-cut as overlapping stages rather than a queue:
+the mark finishes its zoom by 58%, the light blooms and then *decays* while the
+overlay's own fade runs long and eased over the last two thirds, and the overlay
+drifts forward slightly as it dissolves. Only the overlay is transformed — the
+page beneath carries a fixed frame and a sticky nav, and a transform on an
+ancestor of those would re-root their containing block. Measured in the page:
+2.08s, with roughly 900ms of genuine cross-fade.
+
+A test now pins it, and was checked against the bug it is for: reinstating the
+forwards fill drops the cross-fade from twelve frames to two and fails it.
+
+Browser QA now marks the entry as already seen. It is a full-viewport overlay
+that holds the page until someone scrolls, so left to mount it swallows clicks
+aimed at the nav, and whether it has cleared by the time a test clicks is a
+race — which is what made the theme-toggle assertion fail intermittently. The
+entry's own behaviour is covered in verify3.

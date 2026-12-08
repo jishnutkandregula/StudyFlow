@@ -22,7 +22,7 @@ const TRACE_END = 0.86;  // mark complete
 const SETTLE_END = 0.94; // stroke at full weight, comet gone
 /** How long the flight runs, and how long the mark then opens into the site. */
 const FLIGHT_MS = 5200;
-const OPEN_MS = 1250;
+const OPEN_MS = 2100;
 /** How much of the flight the comet spends dark either side of a lift. */
 const LIFT_WINDOW = 0.04;
 /** Centres of the five colour fields the flight crosses. */
@@ -35,6 +35,8 @@ const CURTAIN_MS = 3400;
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 /** Progress across a window, 0 before it and 1 after. */
 const ramp = (p: number, from: number, to: number) => clamp01((p - from) / (to - from));
+/** Smoothstep: eases in and out, so a cross-fade has no corners on it. */
+const ease = (t: number) => t * t * (3 - 2 * t);
 
 /**
  * The entry. The curtain opens onto a held gradient and an invitation; the
@@ -132,11 +134,15 @@ export function LandingEntry() {
       const p = flown;
       stage.style.setProperty("--lift", ramp(p, 0, LIFT_END).toFixed(4));
       stage.style.setProperty("--settle", ramp(p, TRACE_END, SETTLE_END).toFixed(4));
-      stage.style.setProperty("--zoom", opened.toFixed(4));
-      // Light floods late, so the mark stays legible for most of the opening,
-      // then the whole overlay clears to reveal the site beneath it.
-      stage.style.setProperty("--flash", ramp(opened, 0.45, 0.85).toFixed(4));
-      stage.style.setProperty("--close", ramp(opened, 0.78, 1).toFixed(4));
+      // The opening is a cross-fade, not a cut. The mark finishes its zoom
+      // early; the light blooms behind it and then decays, so by the time the
+      // overlay is mostly gone there is little left to switch off; and the
+      // overlay's own fade runs long and eased, overlapping the decay. Each
+      // stage hands to the next while the previous one is still going.
+      stage.style.setProperty("--zoom", ease(ramp(opened, 0, 0.58)).toFixed(4));
+      const bloom = ease(ramp(opened, 0.14, 0.44));
+      stage.style.setProperty("--flash", (bloom * (1 - ease(ramp(opened, 0.46, 0.95)))).toFixed(4));
+      stage.style.setProperty("--close", ease(ramp(opened, 0.34, 1)).toFixed(4));
       // Triangular cross-fade: each field owns a window and hands over to its
       // neighbour, so exactly one or two layers are ever visible.
       const step = FIELDS.length > 1 ? 1 / (FIELDS.length - 1) : 1;
