@@ -218,9 +218,21 @@ def assess(
             bottleneck = min(candidates, key=lambda p: (p["buffer_ratio"], p["deadline"]))
             status = "at_risk" if urgent else "tight"
             reasons.insert(0, {"code": "deadline_buffer_low", **bottleneck})
+            # Name the scope. The card also shows reserve across the whole
+            # window, and the two are routinely different — nothing spare
+            # before Wednesday while the week as a whole still holds hours.
+            # Stated without their scopes the two read as a contradiction,
+            # and a student who thinks the numbers disagree stops trusting
+            # any of them.
+            spare = bottleneck["insertable_buffer_minutes"]
+            lead = (
+                "Nothing is spare before the tightest deadline"
+                if spare == 0
+                else f"Only {spare} minutes are spare before the tightest deadline"
+            )
             summary = (
-                f"All dated work is placed, but only {bottleneck['insertable_buffer_minutes']} "
-                "usable minutes remain before the limiting deadline."
+                f"All dated work is placed. {lead}; "
+                "the totals below cover the whole window."
             )
     partial = bool(pending_ids or excluded_ids)
     if partial:

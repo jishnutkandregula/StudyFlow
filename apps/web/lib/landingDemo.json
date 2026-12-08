@@ -160,7 +160,7 @@
     "available_minutes": 450,
     "risk": "low",
     "health": "tight",
-    "health_reason": "All dated work is placed, but only 50 usable minutes remain before the limiting deadline.",
+    "health_reason": "All dated work is placed. Only 50 minutes are spare before the tightest deadline; the totals below cover the whole window.",
     "explanation": "StudyFlow schedules nearest deadlines first, then uses course weight and priority to break ties. It respects your availability, protected time, meals, sleep, and daily cap.",
     "warnings": [],
     "flow_health": {
@@ -256,7 +256,7 @@
           "buffer_ratio": 0.11363636363636363
         }
       ],
-      "summary": "All dated work is placed, but only 50 usable minutes remain before the limiting deadline.",
+      "summary": "All dated work is placed. Only 50 minutes are spare before the tightest deadline; the totals below cover the whole window.",
       "limitations": []
     }
   },
@@ -549,7 +549,7 @@
     "available_minutes": 390,
     "risk": "low",
     "health": "tight",
-    "health_reason": "All dated work is placed, but only 0 usable minutes remain before the limiting deadline.",
+    "health_reason": "All dated work is placed. Nothing is spare before the tightest deadline; the totals below cover the whole window.",
     "explanation": "StudyFlow schedules nearest deadlines first, then uses course weight and priority to break ties. It respects your availability, protected time, meals, sleep, and daily cap.",
     "warnings": [],
     "flow_health": {
@@ -645,7 +645,7 @@
           "buffer_ratio": 0.0
         }
       ],
-      "summary": "All dated work is placed, but only 0 usable minutes remain before the limiting deadline.",
+      "summary": "All dated work is placed. Nothing is spare before the tightest deadline; the totals below cover the whole window.",
       "limitations": []
     }
   },

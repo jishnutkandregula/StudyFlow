@@ -494,3 +494,22 @@ the engine.
 
 Verified: 24 browser QA assertions, 8 lens and fallback, 13 framing and
 accessibility, 43 opening-and-entry, 171 API tests, 13 web tests, tsc.
+
+**Flow Health's three spare-time figures.** The card stated "only 0 usable
+minutes remain before the limiting deadline" beside "Usable reserve 3h 25m" and,
+on the next card over, "Free study time 18h 30m". All three were right: nothing
+spare before Wednesday's deadline, 3h 25m spare across the window to Sunday,
+18h 30m of free study time before the last deadline. Three nearly identical
+labels over three different spans read as a contradiction, and a student who
+believes the numbers disagree stops trusting any of them.
+
+Nothing in the arithmetic changed; each figure now carries its span. The summary
+reads "All dated work is placed. Nothing is spare before the tightest deadline;
+the totals below cover the whole window." The metric is labelled "Reserve this
+window". The bottleneck line carries its own figure — "Limiting deadline: Wed,
+Dec 9 · 11:59 PM — 0m spare before it" — so the two sit beside their scopes.
+
+An API test pins the scoping at both a zero and a non-zero bottleneck, and
+asserts the bottleneck's figure is the one the sentence is about. Changing the
+wording invalidated the landing demo snapshot, which is the snapshot test doing
+its job; it was regenerated from the engine.

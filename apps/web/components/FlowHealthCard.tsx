@@ -56,10 +56,10 @@ export function FlowHealthCard({ plan, stale, loading, timezone, pending, tasks,
       <CapacityBar assessment={assessment} />
       <dl className="flow-metrics">
         <div><dt>Dated workload</dt><dd>{formatHours(assessment.required_minutes)}</dd></div>
-        <div><dt>Usable reserve</dt><dd>{formatHours(assessment.insertable_buffer_minutes)}</dd></div>
+        <div><dt>Reserve this window</dt><dd>{formatHours(assessment.insertable_buffer_minutes)}</dd></div>
         <div><dt>Not placed</dt><dd>{formatHours(assessment.unscheduled_minutes)}</dd></div>
       </dl>
-      {assessment.bottleneck && <p>Limiting deadline: <strong>{dated(assessment.bottleneck.deadline)}</strong></p>}
+      {assessment.bottleneck && <p>Limiting deadline: <strong>{dated(assessment.bottleneck.deadline)}</strong>{" — "}{formatHours(assessment.bottleneck.insertable_buffer_minutes)} spare before it</p>}
       {assessment.limitations.map(text => <p key={text}>{text}</p>)}
       <details><summary>See why</summary>
         <p>Capacity is an upper bound after commitments, breaks and daily limits. Reserve counts additional focus blocks that fit without moving this plan. Estimates remain estimates.</p>

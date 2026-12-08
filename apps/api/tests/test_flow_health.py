@@ -251,3 +251,37 @@ def test_exact_ratio_and_urgent_boundary(required, spare, hours, status):
         focus=required, gap=10, pending_ids=[], excluded_ids=[],
     )
     assert result["status"] == status
+
+
+@pytest.mark.parametrize("spare", [0, 25])
+def test_tight_summary_scopes_every_figure_it_states(spare):
+    """A reader must be able to tell which span each number covers.
+
+    The card shows reserve across the whole window beside this sentence, and
+    the two are routinely different — nothing spare before Wednesday while the
+    week as a whole still holds hours. Stated without their scopes they read
+    as a contradiction, and a student who believes the numbers disagree stops
+    trusting any of them.
+    """
+    from app.flow_health import assess
+
+    required, hours = 121, 48
+    start = datetime.fromisoformat("2026-11-19T00:00:00+00:00")
+    end = start + timedelta(hours=hours)
+    session_end = start + timedelta(minutes=required)
+    result = assess(
+        days=[dict(date="2026-11-19", cap=required + spare, excluded_minutes=0,
+                   free=[(start, session_end + timedelta(minutes=10 + spare))])],
+        tasks=[dict(id="a", minutes=required, deadline=end)],
+        sessions=[dict(start=start, end=session_end, minutes=required,
+                       day="2026-11-19", locked=False)],
+        as_of=start, horizon_end=end, timezone="UTC", revision="test",
+        focus=required, gap=10, pending_ids=[], excluded_ids=[],
+    )
+    assert result["status"] == "tight"
+    summary = result["summary"]
+    assert "tightest deadline" in summary, summary
+    assert "whole window" in summary, summary
+    # The bottleneck's own figure is the one the sentence is about, and it is
+    # not the window total the card prints beside it.
+    assert result["bottleneck"]["insertable_buffer_minutes"] == spare
