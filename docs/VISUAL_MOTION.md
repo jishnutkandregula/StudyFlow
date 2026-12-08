@@ -371,3 +371,42 @@ as a hard horizontal line under the buttons. It is now a `min-height`, so the
 hero still aims at one framed screen but grows rather than cutting content.
 Checked at 1280x720, 1440x850, 1500x800 and 1920x1080: the foot sits inside the
 hero at every one.
+
+### Owner review, 2026-12-07 — the flight becomes the entry
+
+The flight is no longer a section part-way down the page. The sequence the owner
+asked for, and the one the reference actually performs, is: curtain opens onto a
+held screen with a drifting gradient and an invitation; the first scroll commits
+to the flight; the flight opens into the site.
+
+`LineTrace` is gone and `LandingEntry` replaces it — a fixed overlay rather than
+a section, so nothing about the page's own layout depends on it. The curtain sits
+above it at a higher z-index, so the aperture reveals the held screen rather than
+the hero. When the flight finishes, the overlay floods to light and clears,
+revealing the page underneath.
+
+**The page is held still while it runs.** This is the one place on the site where
+the wheel is taken, and it is deliberate: the owner does not want readers carried
+past it. The cost is real, so the escapes are too — a skip control is on screen
+throughout, Escape ends it, it shows once per tab, and it never mounts at all
+below 900px or under reduced motion, where the site is simply there. Scrolling
+while the curtain is still up does not spend the flight on a screen nobody can
+see yet; the overlay arms only once the curtain has cleared.
+
+The intro's credit line now reads DESIGNED & DEVELOPED BY / JISHNU KANDREGULA,
+set over two lines as the reference sets its own.
+
+**A test that was measuring the wrong thing.** The lift check compared how far
+the comet moved between consecutive frames, then how fast. Both are unreliable:
+the recorder samples on its own animation frame, so when frames arrive
+irregularly — which they do at the moment the flight starts — a cruising comet
+registers as a jump, and once as 7 px/ms at full brightness. Distance and speed
+were both proxies. The invariant that matters is simply that the comet goes dark
+at each lift, so the test now counts how many times its opacity dips below 0.15
+and returns, and requires at least the mark's three lifts. That holds at any
+frame rate.
+
+Verified: 22 browser QA assertions, 8 lens and fallback, 13 framing and
+accessibility, and 39 opening-and-entry assertions covering the hold, the arming
+delay, both escapes, the release, and the comet's lifts — alongside 171 API
+tests, 13 web tests and tsc.

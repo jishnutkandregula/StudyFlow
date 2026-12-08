@@ -71,7 +71,10 @@ export function LandingIntro() {
         bright hairline at dead centre, then that line becomes the gap. */}
     <div className="sf-intro-seam" aria-hidden="true" />
     <div className="sf-intro-caption" aria-hidden="true">STUDYFLOW</div>
-    <div className="sf-intro-credit" aria-hidden="true">STRUCTURE FOR A CHANGING WEEK</div>
+    <div className="sf-intro-credit" aria-hidden="true">
+      <span>DESIGNED &amp; DEVELOPED BY</span>
+      <span>JISHNU KANDREGULA</span>
+    </div>
     <button className="sf-intro-skip" onClick={() => setShow(false)}>Skip intro <span aria-hidden="true">↗</span></button>
   </div>;
 }
