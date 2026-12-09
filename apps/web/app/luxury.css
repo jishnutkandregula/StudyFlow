@@ -460,3 +460,11 @@ em, .topbar h1 em, .lp-final em { font-style: normal; }
   .topbar .glow-button { width: auto; align-self: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .flow-shell .ambient-three { animation: none; } }
+
+/* The next-move card's empty state pinned its actions to the card's bottom
+   edge while the copy above them flowed normally, so a two-line paragraph ran
+   straight underneath the buttons. Nothing bounds how long that copy is, so
+   the card is a column now and the actions are pushed down by the layout
+   rather than lifted out of it. */
+.now-card { display: flex; flex-direction: column; }
+.now-card .now-actions { position: static; margin-top: auto; padding-top: 18px; }

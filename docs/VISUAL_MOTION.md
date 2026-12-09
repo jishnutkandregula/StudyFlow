@@ -513,3 +513,21 @@ An API test pins the scoping at both a zero and a non-zero bottleneck, and
 asserts the bottleneck's figure is the one the sentence is about. Changing the
 wording invalidated the landing demo snapshot, which is the snapshot test doing
 its job; it was regenerated from the engine.
+
+**Buttons drawn over copy in the next-move card's empty state.** The card's
+actions were pinned to its bottom edge with absolute positioning while the copy
+above them flowed normally, so a two-line paragraph ran straight underneath the
+buttons. Nothing bounds how long that copy is, which is why the populated state
+— with one short line — never showed it. The card is a column now and the
+actions are pushed down by the layout rather than lifted out of it.
+
+The regression test took three tries to make honest, and each failure is worth
+recording. It passed against the broken CSS at first because the suite shares
+one browser context and an earlier test had already populated the workspace, so
+`/app` was never the empty state. Clearing `localStorage` did not help either:
+the workspace is saved server-side against a session cookie, so the backend kept
+handing back the same populated week. The test builds its own context now. It
+also reports how many controls and copy blocks it measured and fails when there
+are too few, because a probe that finds nothing to measure must not read as a
+pass — that is precisely how it was passing before. Verified against the fault:
+with the fix removed it reports both buttons.
