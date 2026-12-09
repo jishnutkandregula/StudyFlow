@@ -206,10 +206,34 @@ def test_workspace_roundtrip_and_old_client_preserves_new_fields(session_client)
     assert loaded["timezone"] == data["timezone"] and len(loaded["pending_tasks"]) == 1
 
 
-def test_preferred_focus_does_not_create_tiny_tail():
+def test_work_that_fits_one_sitting_is_not_broken_into_a_stub():
+    """60 minutes against a 50-minute focus length is one session, not two.
+
+    This used to come out as 45 minutes, a ten-minute break, then 15 more —
+    the first session shrunk on purpose so the leftover reached the 15-minute
+    floor. It cleared the floor and still read as nonsense on a real plan: a
+    one-hour survey split across two sittings ten minutes apart.
+    """
     p = plan(minutes=60)
     assert not p.unscheduled
-    assert [s.minutes for s in p.sessions] == [45, 15]
+    assert [s.minutes for s in p.sessions] == [60]
+
+
+def test_a_short_focus_preference_is_still_honoured():
+    """The overrun that absorbs a leftover is relative, not a fixed licence.
+
+    Someone working in 25-minute blocks asked for 25-minute blocks; a tail
+    worth its own sitting under that preference must get one.
+    """
+    p = plan(minutes=60, preferences={
+        "focus_session_minutes": 25, "short_break_minutes": 10,
+        "max_study_minutes_per_day": 240,
+    })
+    assert not p.unscheduled
+    # A quarter over the asked-for length is the whole licence, so 25 stays
+    # near 25 rather than drifting to 35.
+    assert max(s.minutes for s in p.sessions) <= 31, [s.minutes for s in p.sessions]
+    assert len(p.sessions) >= 2
 
 
 def test_reserve_keeps_break_across_midnight():

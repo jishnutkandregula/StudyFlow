@@ -48,6 +48,28 @@ class Task(BaseModel):
     estimated_minutes: int = Field(gt=0, le=10_080)
     priority: int = Field(default=3, ge=1, le=5)
     course_weight: float = Field(default=1.0, gt=0, le=100)
+    # What kind of work this is, from the estimator. Only used to label the
+    # sessions it produces; the scheduling itself does not read it.
+    category: Optional[str] = Field(default=None, max_length=40)  # noqa: UP045
+
+    @property
+    def session_label(self) -> str:
+        """What a block of focus time on this task actually is.
+
+        An exam is sat at a fixed hour — it is not work anyone does in
+        50-minute blocks on a Tuesday evening. The estimate has always been
+        prep time, but the sessions carried the exam's own title, so a plan
+        read "Final Exam · Today 7:00 PM" and looked like it was announcing
+        the exam itself. Alarming, and untrue.
+        """
+        if self.category != "exam":
+            return self.title
+        # A title that already describes preparation does not need telling:
+        # "Midterm 2 review · prep" reads worse than leaving it alone.
+        lowered = self.title.lower()
+        if any(word in lowered for word in ("prep", "review", "study", "revision")):
+            return self.title
+        return f"{self.title} · prep"
 
 
 class AvailabilityBlock(BaseModel):
@@ -597,7 +619,7 @@ def generate_plan(request: PlanningRequest, today: date | None = None) -> Planni
         sessions.append(
             PlannedSession(
                 task_id=task.id,
-                task_title=task.title,
+                task_title=task.session_label,
                 course=task.course,
                 starts_at=locked.starts_at,
                 ends_at=locked.ends_at,
@@ -650,13 +672,25 @@ def generate_plan(request: PlanningRequest, today: date | None = None) -> Planni
                     break
 
                 tail = remaining[task.id] - target_minutes
+                # Finish it in one sitting rather than manufacture a stub.
+                # A 60-minute survey against a 50-minute focus length used to
+                # come out as 45 minutes, a 10-minute break, then 15 more —
+                # the rule below shrinking the first session to drag the tail
+                # up to 15. Nobody does a survey in two sittings. The overrun
+                # is capped relative to the focus length, so someone working
+                # in 25-minute blocks still gets 25-minute blocks.
+                room = min(minutes_left, day_remaining, minutes_to_deadline)
+                overrun = int(session_limit * 0.25)
+                if 0 < tail <= overrun and target_minutes + tail <= min(room, session_limit + overrun):
+                    target_minutes += tail
+                    tail = 0
                 if 0 < tail < 15 and target_minutes - (15 - tail) >= 15:
                     target_minutes -= 15 - tail
                 end = cursor + timedelta(minutes=target_minutes)
                 sessions.append(
                     PlannedSession(
                         task_id=task.id,
-                        task_title=task.title,
+                        task_title=task.session_label,
                         course=task.course,
                         starts_at=cursor,
                         ends_at=end,
@@ -727,7 +761,7 @@ def generate_plan(request: PlanningRequest, today: date | None = None) -> Planni
         unscheduled.append(
             UnscheduledTask(
                 task_id=task.id,
-                task_title=task.title,
+                task_title=task.session_label,
                 course=task.course,
                 remaining_minutes=remaining[task.id],
                 risk=_risk(remaining[task.id], task.due_date, reference_date),
@@ -828,7 +862,7 @@ def generate_plan(request: PlanningRequest, today: date | None = None) -> Planni
         unscheduled.append(
             UnscheduledTask(
                 task_id=task.id,
-                task_title=task.title,
+                task_title=task.session_label,
                 course=task.course,
                 remaining_minutes=task.estimated_minutes,
                 risk=RiskLevel.MEDIUM,

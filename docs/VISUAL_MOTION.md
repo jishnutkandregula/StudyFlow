@@ -531,3 +531,47 @@ also reports how many controls and copy blocks it measured and fails when there
 are too few, because a probe that finds nothing to measure must not read as a
 pass — that is precisely how it was passing before. Verified against the fault:
 with the fix removed it reports both buttons.
+
+### First real Canvas import, 2026-12-08
+
+Seven assignments across three courses, imported from the owner's own Canvas
+calendar feed. Due dates, times and course codes came through, each estimate
+carried its reason, and the engine reported the week as overloaded with a
+specific shortfall — "Final Exam: 1h 50m still unplanned. Needs 240 more
+minutes but only 150 free minutes remain before it is due." Three faults showed
+up that no amount of sample data had surfaced.
+
+**Exam sessions were labelled as the exam.** The plan read "Final Exam · Today
+7:00 PM · 50m". The estimate had always been prep time, but sessions carried the
+task's own title, so a plan appeared to announce an exam at seven on a Tuesday
+evening — alarming and untrue. A session is the work StudyFlow schedules, not
+the thing that work is for, so an exam's sessions are now labelled `· prep`.
+Titles that already say prep, review, study or revision are left alone, and a
+task with no category is not guessed at.
+
+That fix would never have fired. The planner had no category on its task model
+and the payload builder did not send one, so the labelling worked in unit tests
+and could not have worked once on a real plan. Both are now tested: the label
+rule in the API, the field reaching the request in the web suite.
+
+**A one-hour survey was split 45 minutes, a ten-minute break, then 15.** The
+rule that avoids leftovers under fifteen minutes was shrinking the first session
+to drag the tail up to the floor. It cleared the floor and still read as
+nonsense. A leftover is now absorbed into the session instead, where the room
+allows — capped at a quarter over the focus length, so someone working in
+25-minute blocks still gets 25-minute blocks rather than 35. The old test
+asserted `[45, 15]` exactly; it was rewritten to state the invariant that
+matters, with a second test for the short-focus case.
+
+**Not a fault:** the AlcoholEdu item shows "Alcohol Edu Survey Part 2" as its
+course. That is the course name in the feed — a compliance module the school
+runs as a Canvas course. The parser read it correctly.
+
+**The intermittent verify3 failure, finally caught.** Two assertions, both of
+them wrong rather than the product. "The invitation leaves once committed" read
+the opacity 400ms after the wheel, part-way through a 0.5s transition. "The
+overlay cross-fades" counted frames in the mid-opacity band and required eight —
+which measures the frame rate, not the fade, and is the same mistake made
+earlier with the comet's lifts. It now measures how long the overlay spent
+part-way, which is frame-rate independent. A third apparent failure was two
+suites running against one dev server at once, not a flake.

@@ -1,3 +1,4 @@
+import pytest
 from datetime import date, datetime, time
 
 from app.planner import (
@@ -404,3 +405,32 @@ def test_health_overloaded_when_task_cannot_fit_alone() -> None:
     assert plan.health is PlanHealth.OVERLOADED
     assert plan.unscheduled[0].recoverable is False
     assert "Project" in plan.health_reason
+
+
+@pytest.mark.parametrize(
+    "title,category,expected",
+    [
+        ("Final Exam", "exam", "Final Exam · prep"),
+        ("Midterm 2 review", "exam", "Midterm 2 review"),
+        ("Exam prep sheet", "exam", "Exam prep sheet"),
+        ("Problem set 9", "problem_set", "Problem set 9"),
+        ("Final Exam", None, "Final Exam"),
+    ],
+)
+def test_sessions_for_an_exam_are_labelled_as_preparation(title, category, expected):
+    """A session is the work StudyFlow schedules, not the thing it is for.
+
+    An exam is sat at a fixed hour — nobody does it in 50-minute blocks on a
+    Tuesday evening. The estimate was always prep time, but the sessions
+    carried the exam's own title, so a real plan read "Final Exam · Today
+    7:00 PM" and looked like it was announcing the exam. A title that already
+    describes preparation is left alone, and a task with no category is not
+    guessed at.
+    """
+    from app.planner import Task
+
+    task = Task(
+        id="t1", title=title, course="MATH-19B-01", due_date=date(2026, 12, 9),
+        estimated_minutes=240, category=category,
+    )
+    assert task.session_label == expected

@@ -46,6 +46,9 @@ export function buildPlanRequest(inputs: PlanInputs) {
       estimated_minutes: task.estimated_minutes,
       priority: task.priority,
       course_weight: task.course_weight,
+      // The planner labels an exam's sessions as preparation, so it has to be
+      // told what kind of work this is. Scheduling itself ignores it.
+      category: task.category ?? undefined,
     })),
     recurring_availability: availability.map(({ label: _label, ...day }) => day),
     protected_time: protectedBlocks,

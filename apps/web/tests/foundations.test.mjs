@@ -96,3 +96,19 @@ test("repeated-hour busy events preserve both distinct absolute intervals", asyn
   const spanning = eventToBusy("2027-11-07T01:45:00-07:00", "2027-11-07T01:15:00-08:00", "private", "google");
   assert.equal(spanning.reduce((sum, b) => sum + (Date.parse(b.ends_at) - Date.parse(b.starts_at)) / 60000, 0), 30);
 });
+
+test("the planner is told what kind of work a task is", () => {
+  // The planner labels an exam's sessions as preparation, which it can only
+  // do if the category reaches it. It did not: the payload builder dropped
+  // the field, so the labelling worked in unit tests and never once on a
+  // real plan.
+  const body = buildPlanRequest({
+    ...inputs,
+    tasks: [{
+      id: "a", title: "Final Exam", course: "MATH-19B-01", due_date: "2026-12-09",
+      due_time: "16:00", due_at: null, estimated_minutes: 240, priority: 3,
+      course_weight: 1, source: "canvas", category: "exam",
+    }],
+  });
+  assert.equal(body.tasks[0].category, "exam");
+});
